@@ -29,7 +29,7 @@ curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/install.sh | ba
 curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/install.sh | bash -s -- --scope project
 
 # Install for ALL supported IDEs & generate all native rule files at once
-./install.sh --scope project --agent every
+./install.sh --scope project --agent all
 
 # Upgrade existing installation
 ./install.sh --scope global --upgrade
@@ -45,7 +45,7 @@ irm https://raw.githubusercontent.com/YotaGod/bluger/main/install.ps1 | iex
 .\install.ps1 -Scope project -Agent all
 
 # Install for ALL supported IDEs & generate all native rule files at once
-.\install.ps1 -Scope project -Agent every
+.\install.ps1 -Scope project -Agent all
 
 # Upgrade existing installation
 .\install.ps1 -Scope global -Upgrade
@@ -70,7 +70,7 @@ python skills/bluger/scripts/bluger_cli.py mcp --path .
 | Flag (Bash) | Parameter (PowerShell) | Description |
 |---|---|---|
 | `--scope <project\|global>` | `-Scope <project\|global>` | Install into current project or user home (default: `global`) |
-| `--agent <all\|every\|codex\|claude\|antigravity\|cursor\|windsurf\|copilot\|cline\|gemini\|opencode\|universal>` | `-Agent <...>` | Target AI agent/IDE (`universal` = `.agents`, `every` = all IDEs + all rule files) |
+| `--agent <all\|codex\|claude\|antigravity\|cursor\|windsurf\|copilot\|cline\|roo\|gemini\|opencode\|universal>` | `-Agent <...>` | Target AI agent/IDE (`universal` = `.agents`, `all` = all supported IDEs) |
 | `--target <dir>` | `-Target <dir>` | Install into a custom target directory (overrides `--agent`) |
 | `--dry-run` | `-DryRun` | Show planned actions without writing files |
 | `--upgrade` | `-Upgrade` | Overwrite existing `bluger` skill files |
@@ -86,6 +86,8 @@ bluger/
 ├── .github/
 │   └── workflows/
 │       └── validate.yml
+├── docs/
+│   └── copy-paste-prompt.md
 ├── install.sh
 ├── install.ps1
 ├── skills/
