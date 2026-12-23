@@ -1,0 +1,18 @@
+# bluger local reports & test artifacts
+blu-result/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Logs & temporary files
+*.log
+*.tmp
+*.bak
+.cache/
