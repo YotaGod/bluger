@@ -74,7 +74,12 @@ export function validateReportContent(content) {
 const isMain = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
 if (isMain) {
-  const filePath = process.argv[2];
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log("Usage: node validate-report.mjs <report-path>");
+    process.exit(0);
+  }
+  const filePath = args[0];
   if (!filePath) {
     console.error("Usage: node validate-report.mjs <report-path>");
     process.exit(1);

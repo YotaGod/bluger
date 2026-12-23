@@ -102,17 +102,22 @@ ${safeFence(data.verifyOutput || "No output captured")}
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log("Usage: node build-report.mjs --config <debug-run.json> [--project-root <dir>]");
+    process.exit(0);
+  }
   const getArg = (flag) => {
     const idx = args.indexOf(flag);
     return idx >= 0 ? args[idx + 1] : null;
   };
   const cfgPath = getArg("--config");
-  if (!cfgPath || args.includes("--help")) {
+  if (!cfgPath) {
     console.log("Usage: node build-report.mjs --config <debug-run.json> [--project-root <dir>]");
-    process.exit(cfgPath ? 0 : 1);
+    process.exit(1);
   }
   const projectRoot = getArg("--project-root") || process.cwd();
-  const data = JSON.parse(fs.readFileSync(cfgPath, "utf8"));
+  const rawJson = fs.readFileSync(cfgPath, "utf8").replace(/^\uFEFF/, "");
+  const data = JSON.parse(rawJson);
   const { reportPath } = buildDebugReport(data, { projectRoot });
   console.log(`OK: wrote ${reportPath}`);
 }

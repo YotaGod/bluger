@@ -30,6 +30,11 @@ export function getNextReportPath(projectRoot = process.cwd()) {
 const isMain = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href;
 
 if (isMain) {
-  const root = process.argv[2] || process.cwd();
+  const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log("Usage: node next-report-path.mjs [project-root]");
+    process.exit(0);
+  }
+  const root = args[0] || process.cwd();
   console.log(getNextReportPath(root));
 }

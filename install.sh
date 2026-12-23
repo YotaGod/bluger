@@ -165,38 +165,38 @@ get_targets() {
       targets=(".codex/skills/bluger" ".claude/skills/bluger" ".agent/skills/bluger" ".cursor/skills/bluger" ".windsurf/skills/bluger" ".github/skills/bluger" ".cline/skills/bluger" ".gemini/skills/bluger" ".opencode/skills/bluger" ".agents/skills/bluger")
     elif [[ "$AGENT" == "all" ]]; then
       targets+=(".agents/skills/bluger")
-      [[ -d ".codex" ]] && targets+=(".codex/skills/bluger")
-      [[ -d ".claude" ]] && targets+=(".claude/skills/bluger")
-      [[ -d ".agent" ]] && targets+=(".agent/skills/bluger")
-      { [[ -d ".cursor" ]] || [[ -f ".cursorrules" ]]; } && targets+=(".cursor/skills/bluger")
-      { [[ -d ".windsurf" ]] || [[ -f ".windsurfrules" ]]; } && targets+=(".windsurf/skills/bluger")
-      [[ -d ".github" ]] && targets+=(".github/skills/bluger")
-      { [[ -d ".cline" ]] || [[ -f ".clinerules" ]] || [[ -f ".roomodes" ]]; } && targets+=(".cline/skills/bluger")
-      { [[ -d ".gemini" ]] || [[ -f "GEMINI.md" ]]; } && targets+=(".gemini/skills/bluger")
-      [[ -d ".opencode" ]] && targets+=(".opencode/skills/bluger")
+      if [[ -d ".codex" ]]; then targets+=(".codex/skills/bluger"); fi
+      if [[ -d ".claude" ]]; then targets+=(".claude/skills/bluger"); fi
+      if [[ -d ".agent" ]]; then targets+=(".agent/skills/bluger"); fi
+      if [[ -d ".cursor" ]] || [[ -f ".cursorrules" ]]; then targets+=(".cursor/skills/bluger"); fi
+      if [[ -d ".windsurf" ]] || [[ -f ".windsurfrules" ]]; then targets+=(".windsurf/skills/bluger"); fi
+      if [[ -d ".github" ]]; then targets+=(".github/skills/bluger"); fi
+      if [[ -d ".cline" ]] || [[ -f ".clinerules" ]] || [[ -f ".roomodes" ]]; then targets+=(".cline/skills/bluger"); fi
+      if [[ -d ".gemini" ]] || [[ -f "GEMINI.md" ]]; then targets+=(".gemini/skills/bluger"); fi
+      if [[ -d ".opencode" ]]; then targets+=(".opencode/skills/bluger"); fi
     else
-      [[ "$AGENT" == "codex" ]] && targets+=(".codex/skills/bluger")
-      [[ "$AGENT" == "claude" ]] && targets+=(".claude/skills/bluger")
-      [[ "$AGENT" == "antigravity" ]] && targets+=(".agent/skills/bluger")
-      [[ "$AGENT" == "cursor" ]] && targets+=(".cursor/skills/bluger")
-      [[ "$AGENT" == "windsurf" ]] && targets+=(".windsurf/skills/bluger")
-      [[ "$AGENT" == "copilot" ]] && targets+=(".github/skills/bluger")
-      [[ "$AGENT" == "cline" ]] && targets+=(".cline/skills/bluger")
-      [[ "$AGENT" == "gemini" ]] && targets+=(".gemini/skills/bluger")
-      [[ "$AGENT" == "opencode" ]] && targets+=(".opencode/skills/bluger")
-      [[ "$AGENT" == "universal" ]] && targets+=(".agents/skills/bluger")
+      if [[ "$AGENT" == "codex" ]]; then targets+=(".codex/skills/bluger"); fi
+      if [[ "$AGENT" == "claude" ]]; then targets+=(".claude/skills/bluger"); fi
+      if [[ "$AGENT" == "antigravity" ]]; then targets+=(".agent/skills/bluger"); fi
+      if [[ "$AGENT" == "cursor" ]]; then targets+=(".cursor/skills/bluger"); fi
+      if [[ "$AGENT" == "windsurf" ]]; then targets+=(".windsurf/skills/bluger"); fi
+      if [[ "$AGENT" == "copilot" ]]; then targets+=(".github/skills/bluger"); fi
+      if [[ "$AGENT" == "cline" ]]; then targets+=(".cline/skills/bluger"); fi
+      if [[ "$AGENT" == "gemini" ]]; then targets+=(".gemini/skills/bluger"); fi
+      if [[ "$AGENT" == "opencode" ]]; then targets+=(".opencode/skills/bluger"); fi
+      if [[ "$AGENT" == "universal" ]]; then targets+=(".agents/skills/bluger"); fi
     fi
   else
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "codex" ]] && targets+=("$HOME/.codex/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "claude" ]] && targets+=("$HOME/.claude/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "antigravity" ]] && targets+=("$HOME/.gemini/antigravity/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "cursor" ]] && targets+=("$HOME/.cursor/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "windsurf" ]] && targets+=("$HOME/.codeium/windsurf/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "copilot" ]] && targets+=("$HOME/.copilot/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "cline" ]] && targets+=("$HOME/.cline/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "gemini" ]] && targets+=("$HOME/.gemini/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "opencode" ]] && targets+=("$HOME/.config/opencode/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "universal" ]] && targets+=("$HOME/.agents/skills/bluger")
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "codex" ]]; then targets+=("$HOME/.codex/skills/bluger"); fi
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "claude" ]]; then targets+=("$HOME/.claude/skills/bluger"); fi
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "antigravity" ]]; then targets+=("$HOME/.gemini/antigravity/skills/bluger"); fi
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "cursor" ]]; then targets+=("$HOME/.cursor/skills/bluger"); fi
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "windsurf" ]]; then targets+=("$HOME/.codeium/windsurf/skills/bluger"); fi
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "copilot" ]]; then targets+=("$HOME/.copilot/skills/bluger"); fi
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "cline" ]]; then targets+=("$HOME/.cline/skills/bluger"); fi
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "gemini" ]]; then targets+=("$HOME/.gemini/skills/bluger"); fi
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "opencode" ]]; then targets+=("$HOME/.config/opencode/skills/bluger"); fi
+    if [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "universal" ]]; then targets+=("$HOME/.agents/skills/bluger"); fi
   fi
   printf '%s\n' "${targets[@]}"
 }
@@ -424,13 +424,13 @@ EOF
 
 collect_installed_agents_md_paths() {
   local items=()
-  [[ -f ".codex/skills/bluger/SKILL.md" ]] && items+=("\`.codex/skills/bluger/SKILL.md\`")
-  [[ -f ".agent/skills/bluger/SKILL.md" ]] && items+=("\`.agent/skills/bluger/SKILL.md\`")
-  [[ -f ".cursor/skills/bluger/SKILL.md" ]] && items+=("\`.cursor/skills/bluger/SKILL.md\`")
-  [[ -f ".windsurf/skills/bluger/SKILL.md" ]] && items+=("\`.windsurf/skills/bluger/SKILL.md\`")
-  [[ -f ".cline/skills/bluger/SKILL.md" ]] && items+=("\`.cline/skills/bluger/SKILL.md\`")
-  [[ -f ".opencode/skills/bluger/SKILL.md" ]] && items+=("\`.opencode/skills/bluger/SKILL.md\`")
-  [[ -f ".agents/skills/bluger/SKILL.md" ]] && items+=("\`.agents/skills/bluger/SKILL.md\`")
+  if [[ -f ".codex/skills/bluger/SKILL.md" ]]; then items+=("\`.codex/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".agent/skills/bluger/SKILL.md" ]]; then items+=("\`.agent/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".cursor/skills/bluger/SKILL.md" ]]; then items+=("\`.cursor/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".windsurf/skills/bluger/SKILL.md" ]]; then items+=("\`.windsurf/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".cline/skills/bluger/SKILL.md" ]]; then items+=("\`.cline/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".opencode/skills/bluger/SKILL.md" ]]; then items+=("\`.opencode/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".agents/skills/bluger/SKILL.md" ]]; then items+=("\`.agents/skills/bluger/SKILL.md\`"); fi
 
   local out=""
   local item
@@ -449,17 +449,36 @@ sync_all_project_instructions() {
   local agents_paths claude_paths copilot_paths cursor_paths windsurf_paths cline_paths gemini_paths
 
   agents_paths="$(collect_installed_agents_md_paths)"
-  claude_paths=""; [[ -f ".claude/skills/bluger/SKILL.md" ]] && claude_paths='`.claude/skills/bluger/SKILL.md`'
-  copilot_paths=""; [[ -f ".github/skills/bluger/SKILL.md" ]] && copilot_paths='`.github/skills/bluger/SKILL.md`'
-  cursor_paths=""; [[ -f ".cursor/skills/bluger/SKILL.md" ]] && cursor_paths='`.cursor/skills/bluger/SKILL.md`' || { [[ "$AGENT" == "every" ]] && cursor_paths='`.agents/skills/bluger/SKILL.md`'; }
-  windsurf_paths=""; [[ -f ".windsurf/skills/bluger/SKILL.md" ]] && windsurf_paths='`.windsurf/skills/bluger/SKILL.md`' || { [[ "$AGENT" == "every" ]] && windsurf_paths='`.agents/skills/bluger/SKILL.md`'; }
-  cline_paths=""; [[ -f ".cline/skills/bluger/SKILL.md" ]] && cline_paths='`.cline/skills/bluger/SKILL.md`' || { [[ "$AGENT" == "every" ]] && cline_paths='`.agents/skills/bluger/SKILL.md`'; }
+  claude_paths=""; if [[ -f ".claude/skills/bluger/SKILL.md" ]]; then claude_paths='`.claude/skills/bluger/SKILL.md`'; fi
+  copilot_paths=""; if [[ -f ".github/skills/bluger/SKILL.md" ]]; then copilot_paths='`.github/skills/bluger/SKILL.md`'; fi
+
+  cursor_paths=""
+  if [[ -f ".cursor/skills/bluger/SKILL.md" ]]; then
+    cursor_paths='`.cursor/skills/bluger/SKILL.md`'
+  elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
+    cursor_paths='`.agents/skills/bluger/SKILL.md`'
+  fi
+
+  windsurf_paths=""
+  if [[ -f ".windsurf/skills/bluger/SKILL.md" ]]; then
+    windsurf_paths='`.windsurf/skills/bluger/SKILL.md`'
+  elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
+    windsurf_paths='`.agents/skills/bluger/SKILL.md`'
+  fi
+
+  cline_paths=""
+  if [[ -f ".cline/skills/bluger/SKILL.md" ]]; then
+    cline_paths='`.cline/skills/bluger/SKILL.md`'
+  elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
+    cline_paths='`.agents/skills/bluger/SKILL.md`'
+  fi
+
   gemini_paths=""
   if [[ -f ".gemini/skills/bluger/SKILL.md" ]]; then
     gemini_paths='`.gemini/skills/bluger/SKILL.md`'
   elif [[ -f ".agent/skills/bluger/SKILL.md" ]]; then
     gemini_paths='`.agent/skills/bluger/SKILL.md`'
-  elif [[ "$AGENT" == "every" ]]; then
+  elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
     gemini_paths='`.agents/skills/bluger/SKILL.md`'
   fi
 
@@ -474,18 +493,18 @@ sync_all_project_instructions() {
     return 0
   fi
 
-  [[ -n "$agents_paths" || -f "AGENTS.md" ]] && sync_instruction_file "AGENTS.md" "$agents_paths"
-  [[ -n "$claude_paths" || -f "CLAUDE.md" ]] && sync_instruction_file "CLAUDE.md" "$claude_paths"
-  [[ -n "$copilot_paths" || -f ".github/copilot-instructions.md" ]] && sync_instruction_file ".github/copilot-instructions.md" "$copilot_paths"
-  [[ -n "$cursor_paths" || -f ".cursor/rules/bluger.mdc" ]] && sync_instruction_file ".cursor/rules/bluger.mdc" "$cursor_paths" "$cursor_header"
-  [[ -n "$windsurf_paths" || -f ".windsurfrules" ]] && sync_instruction_file ".windsurfrules" "$windsurf_paths"
-  [[ -n "$cline_paths" || -f ".clinerules" ]] && sync_instruction_file ".clinerules" "$cline_paths"
-  [[ -n "$gemini_paths" || -f "GEMINI.md" ]] && sync_instruction_file "GEMINI.md" "$gemini_paths"
+  if [[ -n "$agents_paths" || -f "AGENTS.md" ]]; then sync_instruction_file "AGENTS.md" "$agents_paths"; fi
+  if [[ -n "$claude_paths" || -f "CLAUDE.md" ]]; then sync_instruction_file "CLAUDE.md" "$claude_paths"; fi
+  if [[ -n "$copilot_paths" || -f ".github/copilot-instructions.md" ]]; then sync_instruction_file ".github/copilot-instructions.md" "$copilot_paths"; fi
+  if [[ -n "$cursor_paths" || -f ".cursor/rules/bluger.mdc" ]]; then sync_instruction_file ".cursor/rules/bluger.mdc" "$cursor_paths" "$cursor_header"; fi
+  if [[ -n "$windsurf_paths" || -f ".windsurfrules" ]]; then sync_instruction_file ".windsurfrules" "$windsurf_paths"; fi
+  if [[ -n "$cline_paths" || -f ".clinerules" ]]; then sync_instruction_file ".clinerules" "$cline_paths"; fi
+  if [[ -n "$gemini_paths" || -f "GEMINI.md" ]]; then sync_instruction_file "GEMINI.md" "$gemini_paths"; fi
 }
 
 if [[ "$UNINSTALL" == true ]]; then
   while IFS= read -r target; do
-    [[ -n "$target" ]] && uninstall_target "$target"
+    if [[ -n "$target" ]]; then uninstall_target "$target"; fi
   done < <(get_targets)
 
   if [[ "$SCOPE" == "project" && -z "$CUSTOM_TARGET" ]]; then
@@ -497,7 +516,7 @@ if [[ "$UNINSTALL" == true ]]; then
 fi
 
 while IFS= read -r target; do
-  [[ -n "$target" ]] && install_to_target "$target"
+  if [[ -n "$target" ]]; then install_to_target "$target"; fi
 done < <(get_targets)
 
 if [[ "$SCOPE" == "project" && -z "$CUSTOM_TARGET" ]]; then

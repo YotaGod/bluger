@@ -41,6 +41,10 @@ const isMain = Boolean(process.argv[1]) && import.meta.url === pathToFileURL(pat
 
 if (isMain) {
   const args = process.argv.slice(2);
+  if (args.includes("--help") || args.includes("-h")) {
+    console.log("Usage: node redact.mjs <input-file> [--in-place] OR cat error.log | node redact.mjs");
+    process.exit(0);
+  }
   const inPlace = args.includes("--in-place");
   const fileArg = args.find((a) => !a.startsWith("--"));
 

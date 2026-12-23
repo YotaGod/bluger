@@ -47,38 +47,80 @@ const TOOLS = [
   },
 ];
 
+const IGNORE_DIRS = new Set([
+  ".git", "node_modules", "dist", "build", ".next", ".nuxt", "target",
+  "vendor", "__pycache__", ".venv", "venv", "blu-result", ".agents",
+]);
+
+function walkRecentFiles(root, dir = root, out = []) {
+  let entries;
+  try {
+    entries = fs.readdirSync(dir, { withFileTypes: true });
+  } catch {
+    return out;
+  }
+  for (const entry of entries) {
+    if (entry.name.startsWith(".") || IGNORE_DIRS.has(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) {
+      walkRecentFiles(root, full, out);
+    } else if (entry.isFile()) {
+      try {
+        const st = fs.statSync(full);
+        const rel = path.relative(root, full).replace(/\\/g, "/");
+        out.push({ mtime: st.mtimeMs, rel });
+      } catch {
+        // ignore unreadable files
+      }
+    }
+  }
+  return out;
+}
+
 function collectContext(rootDir) {
   const root = path.resolve(rootDir || defaultRoot);
-  const isGit = fs.existsSync(path.join(root, ".git"));
-  let gitStatus = "";
-  let recentCommits = [];
+  const is_git = fs.existsSync(path.join(root, ".git"));
+  let git_status = "";
+  let recent_commits = [];
 
-  if (isGit) {
+  if (is_git) {
     const st = spawnSync("git", ["status", "-sb"], { cwd: root, encoding: "utf8" });
-    if (st.status === 0) gitStatus = (st.stdout || "").trim();
+    if (st.status === 0) git_status = (st.stdout || "").trim();
     const lg = spawnSync("git", ["log", "-n", "10", "--oneline"], { cwd: root, encoding: "utf8" });
-    if (lg.status === 0) recentCommits = (lg.stdout || "").trim().split(/\r?\n/).filter(Boolean);
+    if (lg.status === 0) recent_commits = (lg.stdout || "").trim().split(/\r?\n/).filter(Boolean);
   }
 
-  let bluarcMap = null;
+  const recentFiles = walkRecentFiles(root);
+  recentFiles.sort((a, b) => b.mtime - a.mtime);
+  const recently_modified_files = recentFiles.slice(0, 15).map((x) => x.rel);
+
+  let bluarc_map = null;
   for (const cand of ["blu-result/bluarc/codebase-map.md", ".agents/codebase-map.md"]) {
     if (fs.existsSync(path.join(root, cand))) {
-      bluarcMap = cand;
+      bluarc_map = cand;
       break;
     }
   }
 
-  const reports = [];
+  const ecosystem_reports = [];
   for (const relDir of ["blu-result/blupaw/reports", "blu-result/bluapi/reports", "blu-result/bluger/reports"]) {
     const absDir = path.join(root, relDir);
     if (fs.existsSync(absDir)) {
-      for (const entry of fs.readdirSync(absDir).filter((f) => f.endsWith(".md")).slice(-5)) {
-        reports.push(`${relDir}/${entry}`);
+      for (const entry of fs.readdirSync(absDir).filter((f) => f.endsWith(".md")).sort().slice(-5)) {
+        ecosystem_reports.push(`${relDir}/${entry}`);
       }
     }
   }
 
-  return { root, isGit, gitStatus, recentCommits, bluarcMap, ecosystemReports: reports };
+  return {
+    root,
+    is_git,
+    git_status,
+    recent_commits,
+    recently_modified_files,
+    bluarc_map,
+    ecosystem_reports,
+  };
 }
 
 function send(obj) {
