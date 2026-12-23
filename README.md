@@ -143,6 +143,8 @@ bluger/
 ├── CHANGELOG.md
 ├── LICENSE
 ├── README.md
+├── install.ps1
+├── install.sh
 └── .gitignore
 ```
 
