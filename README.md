@@ -17,6 +17,14 @@ Ad-hoc debugging often leads to trial-and-error edits, loosened assertions, infl
 
 ---
 
+## Requirements
+
+- **Linux / macOS:** `bash`, `curl`, `mktemp`
+- **Windows:** PowerShell 5.1+ or PowerShell 7+ (`install.ps1` preserves UTF-8 BOM vs. no-BOM)
+- **Optional Helper Runtimes:** **Node.js `>=18`** (for `*.mjs` helpers and `mcp_server.mjs`) **or Python 3** (for `bluger_cli.py`). Both are completely optional—the core debugging protocol works in any environment via [`zero-cli-prompt.md`](skills/bluger/references/zero-cli-prompt.md).
+
+---
+
 ## Installation
 
 ### Linux / macOS (Bash)
@@ -28,11 +36,11 @@ curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/install.sh | ba
 # Project-scoped install (auto-detects IDEs in repo + installs universal .agents skill)
 curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/install.sh | bash -s -- --scope project
 
-# Install for ALL supported IDEs & generate all native rule files at once
-./install.sh --scope project --agent all
+# Local clone: run from your target project root for all IDEs + rule files
+/tmp/bluger/install.sh --scope project --agent every
 
 # Upgrade existing installation
-./install.sh --scope global --upgrade
+/tmp/bluger/install.sh --scope global --upgrade
 ```
 
 ### Windows (PowerShell)
@@ -42,27 +50,27 @@ curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/install.sh | ba
 irm https://raw.githubusercontent.com/YotaGod/bluger/main/install.ps1 | iex
 
 # Project-scoped install (auto-detects IDEs in repo + installs universal .agents skill)
-.\install.ps1 -Scope project -Agent all
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/YotaGod/bluger/main/install.ps1))) -Scope project
 
-# Install for ALL supported IDEs & generate all native rule files at once
-.\install.ps1 -Scope project -Agent all
+# Local clone: run from your target project root for all IDEs + rule files
+C:\path\to\bluger\install.ps1 -Scope project -Agent every
 
 # Upgrade existing installation
-.\install.ps1 -Scope global -Upgrade
+C:\path\to\bluger\install.ps1 -Scope global -Upgrade
 ```
 
-### Zero-CLI / Browser Builders (Lovable, Bolt.new, v0, Replit, Chat)
+### Zero-CLI / Browser Builders (`Lovable`, `Bolt.new`, `v0`, `Replit`, `Chat`)
 
-No terminal, Node.js, or Python needed: copy the universal custom instruction block from [zero-cli-prompt.md](skills/bluger/references/zero-cli-prompt.md).
+No terminal, Node.js, or Python needed: copy the universal custom instruction block from [`zero-cli-prompt.md`](skills/bluger/references/zero-cli-prompt.md) or [`docs/copy-paste-prompt.md`](docs/copy-paste-prompt.md).
 
-### Optional MCP Server (Cursor, Claude Code, Windsurf, Cline, Antigravity)
+### Optional MCP Server (`Cursor`, `Claude Code`, `Windsurf`, `Cline`, `Antigravity`)
 
 Run either the Node.js or pure-stdlib Python stdio MCP server:
 
 ```bash
-node skills/bluger/scripts/mcp_server.mjs .
+node <installed-skill>/scripts/mcp_server.mjs .
 # or
-python skills/bluger/scripts/bluger_cli.py mcp --path .
+python <installed-skill>/scripts/bluger_cli.py mcp --path .
 ```
 
 ### Installer Options
@@ -70,12 +78,27 @@ python skills/bluger/scripts/bluger_cli.py mcp --path .
 | Flag (Bash) | Parameter (PowerShell) | Description |
 |---|---|---|
 | `--scope <project\|global>` | `-Scope <project\|global>` | Install into current project or user home (default: `global`) |
-| `--agent <all\|codex\|claude\|antigravity\|cursor\|windsurf\|copilot\|cline\|roo\|gemini\|opencode\|universal>` | `-Agent <...>` | Target AI agent/IDE (`universal` = `.agents`, `all` = all supported IDEs) |
+| `--agent <all\|every\|codex\|claude\|antigravity\|cursor\|windsurf\|copilot\|cline\|gemini\|opencode\|universal>` | `-Agent <...>` | Target AI agent/IDE (`universal` = `.agents`, `all` = auto-detected IDEs + `.agents`, `every` = all IDEs + all rule files) |
 | `--target <dir>` | `-Target <dir>` | Install into a custom target directory (overrides `--agent`) |
 | `--dry-run` | `-DryRun` | Show planned actions without writing files |
-| `--upgrade` | `-Upgrade` | Overwrite existing `bluger` skill files |
+| `--upgrade` | `-Upgrade` | Overwrite existing `bluger` skill files and clean stale files |
 | `--uninstall` | `-Uninstall` | Remove installed `bluger` skill files and synced blocks |
 | `--help` | `-Help` | Show help message |
+
+---
+
+## Uninstall & Troubleshooting
+
+```bash
+# Linux / macOS (from target project root for --scope project)
+/path/to/bluger/scripts/install.sh --scope project --agent every --uninstall
+
+# Windows (PowerShell)
+C:\path\to\bluger\scripts\install.ps1 -Scope project -Agent every -Uninstall
+```
+
+- **Ownership & Type Guard:** Both installers refuse to overwrite or delete regular files or non-empty directories lacking `SKILL.md` with `name: bluger`.
+- **Instruction File Sync:** `--scope project` syncs `AGENTS.md`, `CLAUDE.md`, `.github/copilot-instructions.md`, `.cursor/rules/bluger.mdc`, `.windsurfrules`, `.clinerules`, and `GEMINI.md`, removing only installer-managed `bluger` blocks on uninstall.
 
 ---
 
@@ -88,8 +111,6 @@ bluger/
 │       └── validate.yml
 ├── docs/
 │   └── copy-paste-prompt.md
-├── install.sh
-├── install.ps1
 ├── skills/
 │   └── bluger/
 │       ├── SKILL.md

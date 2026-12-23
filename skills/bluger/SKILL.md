@@ -94,7 +94,7 @@ Trace how data flows into and out of the failing component without blindly scann
 ## Reference & Script Index
 
 - [Root-Cause Workflow](references/root-cause-workflow.md) — Cross-language stack-trace triage, reproduction runner matrix, vibe-coder input triage, symptom vs. root-cause analysis, `git diff` isolation, CI-vs-local drift, and `bluarc` impact tracing.
-- [Stack Playbooks](references/stack-playbooks.md) — 11 debugging playbooks covering JS/TS, Serverless/Edge, Python, AI/LLM/RAG, Supabase/SQL, Mobile/Desktop, Go/Rust/PHP, JVM/.NET, Ruby/Elixir, C/C++/Games, and Cloud/Docker/CI.
+- [Stack Playbooks](references/stack-playbooks.md) — 12 debugging playbooks covering JS/TS, Serverless/Edge, Python, AI/LLM/RAG, Supabase/SQL, Mobile/Desktop, Go/Rust/PHP, JVM/.NET, Ruby/Elixir, C/C++/Games, Cloud/Docker/CI, and Universal Fallback.
 - [Report Template](references/report-template.md) — Standard format for `blu-result/bluger/reports/debug (X).md`.
 - [Zero-CLI & Vibe-Coder Prompt](references/zero-cli-prompt.md) — Ready-to-paste instructions for Lovable, Bolt, v0, Replit, Cursor, Windsurf, Copilot, Cline, ChatGPT, and Claude Web without any CLI scripts.
 - [`scripts/README.md`](scripts/README.md) — Guide for optional Node.js helpers (`redact.mjs`, `next-report-path.mjs`, `validate-report.mjs`, `build-report.mjs`, `mcp_server.mjs`).

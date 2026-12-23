@@ -424,13 +424,13 @@ EOF
 
 collect_installed_agents_md_paths() {
   local items=()
-  [[ -f ".codex/skills/bluger/SKILL.md" ]] && items+=("\`.codex/skills/bluger/SKILL.md\`")
-  [[ -f ".agent/skills/bluger/SKILL.md" ]] && items+=("\`.agent/skills/bluger/SKILL.md\`")
-  [[ -f ".cursor/skills/bluger/SKILL.md" ]] && items+=("\`.cursor/skills/bluger/SKILL.md\`")
-  [[ -f ".windsurf/skills/bluger/SKILL.md" ]] && items+=("\`.windsurf/skills/bluger/SKILL.md\`")
-  [[ -f ".cline/skills/bluger/SKILL.md" ]] && items+=("\`.cline/skills/bluger/SKILL.md\`")
-  [[ -f ".opencode/skills/bluger/SKILL.md" ]] && items+=("\`.opencode/skills/bluger/SKILL.md\`")
-  [[ -f ".agents/skills/bluger/SKILL.md" ]] && items+=("\`.agents/skills/bluger/SKILL.md\`")
+  if [[ -f ".codex/skills/bluger/SKILL.md" ]]; then items+=("\`.codex/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".agent/skills/bluger/SKILL.md" ]]; then items+=("\`.agent/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".cursor/skills/bluger/SKILL.md" ]]; then items+=("\`.cursor/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".windsurf/skills/bluger/SKILL.md" ]]; then items+=("\`.windsurf/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".cline/skills/bluger/SKILL.md" ]]; then items+=("\`.cline/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".opencode/skills/bluger/SKILL.md" ]]; then items+=("\`.opencode/skills/bluger/SKILL.md\`"); fi
+  if [[ -f ".agents/skills/bluger/SKILL.md" ]]; then items+=("\`.agents/skills/bluger/SKILL.md\`"); fi
 
   local out=""
   local item
@@ -449,17 +449,36 @@ sync_all_project_instructions() {
   local agents_paths claude_paths copilot_paths cursor_paths windsurf_paths cline_paths gemini_paths
 
   agents_paths="$(collect_installed_agents_md_paths)"
-  claude_paths=""; [[ -f ".claude/skills/bluger/SKILL.md" ]] && claude_paths='`.claude/skills/bluger/SKILL.md`'
-  copilot_paths=""; [[ -f ".github/skills/bluger/SKILL.md" ]] && copilot_paths='`.github/skills/bluger/SKILL.md`'
-  cursor_paths=""; [[ -f ".cursor/skills/bluger/SKILL.md" ]] && cursor_paths='`.cursor/skills/bluger/SKILL.md`' || { [[ "$AGENT" == "every" ]] && cursor_paths='`.agents/skills/bluger/SKILL.md`'; }
-  windsurf_paths=""; [[ -f ".windsurf/skills/bluger/SKILL.md" ]] && windsurf_paths='`.windsurf/skills/bluger/SKILL.md`' || { [[ "$AGENT" == "every" ]] && windsurf_paths='`.agents/skills/bluger/SKILL.md`'; }
-  cline_paths=""; [[ -f ".cline/skills/bluger/SKILL.md" ]] && cline_paths='`.cline/skills/bluger/SKILL.md`' || { [[ "$AGENT" == "every" ]] && cline_paths='`.agents/skills/bluger/SKILL.md`'; }
+  claude_paths=""; if [[ -f ".claude/skills/bluger/SKILL.md" ]]; then claude_paths='`.claude/skills/bluger/SKILL.md`'; fi
+  copilot_paths=""; if [[ -f ".github/skills/bluger/SKILL.md" ]]; then copilot_paths='`.github/skills/bluger/SKILL.md`'; fi
+
+  cursor_paths=""
+  if [[ -f ".cursor/skills/bluger/SKILL.md" ]]; then
+    cursor_paths='`.cursor/skills/bluger/SKILL.md`'
+  elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
+    cursor_paths='`.agents/skills/bluger/SKILL.md`'
+  fi
+
+  windsurf_paths=""
+  if [[ -f ".windsurf/skills/bluger/SKILL.md" ]]; then
+    windsurf_paths='`.windsurf/skills/bluger/SKILL.md`'
+  elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
+    windsurf_paths='`.agents/skills/bluger/SKILL.md`'
+  fi
+
+  cline_paths=""
+  if [[ -f ".cline/skills/bluger/SKILL.md" ]]; then
+    cline_paths='`.cline/skills/bluger/SKILL.md`'
+  elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
+    cline_paths='`.agents/skills/bluger/SKILL.md`'
+  fi
+
   gemini_paths=""
   if [[ -f ".gemini/skills/bluger/SKILL.md" ]]; then
     gemini_paths='`.gemini/skills/bluger/SKILL.md`'
   elif [[ -f ".agent/skills/bluger/SKILL.md" ]]; then
     gemini_paths='`.agent/skills/bluger/SKILL.md`'
-  elif [[ "$AGENT" == "every" ]]; then
+  elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
     gemini_paths='`.agents/skills/bluger/SKILL.md`'
   fi
 
@@ -474,13 +493,13 @@ sync_all_project_instructions() {
     return 0
   fi
 
-  [[ -n "$agents_paths" || -f "AGENTS.md" ]] && sync_instruction_file "AGENTS.md" "$agents_paths"
-  [[ -n "$claude_paths" || -f "CLAUDE.md" ]] && sync_instruction_file "CLAUDE.md" "$claude_paths"
-  [[ -n "$copilot_paths" || -f ".github/copilot-instructions.md" ]] && sync_instruction_file ".github/copilot-instructions.md" "$copilot_paths"
-  [[ -n "$cursor_paths" || -f ".cursor/rules/bluger.mdc" ]] && sync_instruction_file ".cursor/rules/bluger.mdc" "$cursor_paths" "$cursor_header"
-  [[ -n "$windsurf_paths" || -f ".windsurfrules" ]] && sync_instruction_file ".windsurfrules" "$windsurf_paths"
-  [[ -n "$cline_paths" || -f ".clinerules" ]] && sync_instruction_file ".clinerules" "$cline_paths"
-  [[ -n "$gemini_paths" || -f "GEMINI.md" ]] && sync_instruction_file "GEMINI.md" "$gemini_paths"
+  if [[ -n "$agents_paths" || -f "AGENTS.md" ]]; then sync_instruction_file "AGENTS.md" "$agents_paths"; fi
+  if [[ -n "$claude_paths" || -f "CLAUDE.md" ]]; then sync_instruction_file "CLAUDE.md" "$claude_paths"; fi
+  if [[ -n "$copilot_paths" || -f ".github/copilot-instructions.md" ]]; then sync_instruction_file ".github/copilot-instructions.md" "$copilot_paths"; fi
+  if [[ -n "$cursor_paths" || -f ".cursor/rules/bluger.mdc" ]]; then sync_instruction_file ".cursor/rules/bluger.mdc" "$cursor_paths" "$cursor_header"; fi
+  if [[ -n "$windsurf_paths" || -f ".windsurfrules" ]]; then sync_instruction_file ".windsurfrules" "$windsurf_paths"; fi
+  if [[ -n "$cline_paths" || -f ".clinerules" ]]; then sync_instruction_file ".clinerules" "$cline_paths"; fi
+  if [[ -n "$gemini_paths" || -f "GEMINI.md" ]]; then sync_instruction_file "GEMINI.md" "$gemini_paths"; fi
 }
 
 if [[ "$UNINSTALL" == true ]]; then

@@ -132,16 +132,7 @@ Use this reference during **Step 1 (Evidence Collection)** and **Step 2 (Archite
 
 ## 12. Universal / Unlisted Language Fallback
 
-When debugging a language or framework not listed above (e.g., Haskell, Scala, Lua, Perl, R, Solidity, embedded C, shell scripts):
-1. Isolate the **first application-owned frame** (filename, line number, symbol) from the compiler, interpreter, or runtime log.
-2. Check dependency manifests, runtime/toolchain versions, environment variables, and recent `git diff` (or recent mtime files in Non-Git directories).
-3. Run the minimal native unit/check command directly and verify the root-cause patch without silencing errors or weakening assertions.
-
----
-
-## 12. Universal / Unlisted Language Fallback
-
-When debugging any language or tool not listed above:
-1. Read the root manifest/build file (`Makefile`, `justfile`, `Package.swift`, `CMakeLists.txt`, etc.) to find exact build, test, and run commands.
-2. Locate the entry point and error output stream (compiler error, runtime panic, or test runner failure).
-3. Fix the **first** failing diagnostic or trace backward from the failing line to the data/state origin using exact `file:line` evidence.
+When debugging any language or runtime not listed above (e.g., Haskell, Scala, Lua, Perl, R, Solidity, embedded C, shell scripts):
+1. Read the root manifest/build file (`Makefile`, `justfile`, `Package.swift`, `CMakeLists.txt`, etc.) and check dependency/toolchain versions.
+2. Isolate the **first** failing compiler diagnostic or **first application-owned runtime frame** (`file:line` and symbol) and trace backward to its data/state origin.
+3. Inspect recent `git diff` (or recent mtime files in Non-Git directories) plus environment/config files, then run the minimal native unit/check command directly without silencing errors or weakening assertions.
