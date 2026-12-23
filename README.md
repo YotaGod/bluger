@@ -2,6 +2,8 @@
 
 **Evidence-Based Root-Cause & Impact Tracing Skill for AI Coding Agents**
 
+![bluger — Root-Cause Debugging for Any Stack & AI IDE](docs/bluger-overview.jpg)
+
 `bluger` (`v1.1.0`) is an [Agent Skills Open Standard](https://agentskills.io/) skill that guides AI coding agents (Codex, Claude Code, Antigravity, Cursor, Windsurf, GitHub Copilot, Cline/Roo Code, Gemini CLI, OpenCode, and browser builders like Lovable, Bolt.new, v0, and Replit) through systematic root-cause debugging across **all programming languages**—grounding every diagnosis in error logs, `git diff` (or non-git recent file context), data flow, and architecture context rather than guesswork or symptom-masking.
 
 ---
@@ -112,6 +114,7 @@ bluger/
 │   └── workflows/
 │       └── validate.yml
 ├── docs/
+│   ├── bluger-overview.jpg
 │   └── copy-paste-prompt.md
 ├── skills/
 │   └── bluger/
