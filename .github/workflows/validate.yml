@@ -18,36 +18,129 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
 
-      - name: Check bash installer syntax and dry-run
+      - name: Check bash installer syntax, shellcheck, and dry-run
         run: |
-          bash -n install.sh
           bash -n scripts/install.sh
-          bash install.sh --help
-          bash install.sh --scope project --agent all --dry-run
-          bash scripts/install.sh --scope project --agent every --dry-run
+          shellcheck scripts/install.sh
+          bash scripts/install.sh --help
+          bash scripts/install.sh --scope project --agent all --dry-run
 
       - name: Run bluger validation suite
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
         run: node tests/validate.mjs
+
+      - name: Smoke test install.sh (vibe-coder presets, guards, sync, remote)
+        run: |
+          set -euo pipefail
+          WORKDIR="$(mktemp -d)"
+          SERVER_PID=""
+          cleanup() {
+            [[ -n "$SERVER_PID" ]] && kill "$SERVER_PID" >/dev/null 2>&1 || true
+            rm -rf "$WORKDIR"
+          }
+          trap cleanup EXIT
+          cd "$WORKDIR"
+          INST="$GITHUB_WORKSPACE/scripts/install.sh"
+
+          "$INST" --scope project --agent codex
+          "$INST" --scope project --agent cursor
+          "$INST" --scope project --agent copilot
+          "$INST" --scope project --agent cline
+          grep -qF '`.codex/skills/bluger/SKILL.md`' AGENTS.md
+          grep -qF '`.cursor/skills/bluger/SKILL.md`' AGENTS.md
+          grep -qF '`.cline/skills/bluger/SKILL.md`' AGENTS.md
+          grep -qF '`.cursor/skills/bluger/SKILL.md`' .cursor/rules/bluger.mdc
+          grep -qF '`.github/skills/bluger/SKILL.md`' .github/copilot-instructions.md
+          grep -qF '`.cline/skills/bluger/SKILL.md`' .clinerules
+
+          "$INST" --scope project --agent every --uninstall
+          test ! -e AGENTS.md && test ! -e .github/copilot-instructions.md && test ! -e .cursor/rules/bluger.mdc && test ! -e .clinerules
+
+          mkdir -p "$WORKDIR/foreign-dir"
+          echo "keep" > "$WORKDIR/foreign-dir/keep.txt"
+          if "$INST" --target "$WORKDIR/foreign-dir" --upgrade >/dev/null 2>&1; then
+            echo "Expected foreign dir guard failure" >&2
+            exit 1
+          fi
+
+          python3 -m http.server 18931 --directory "$GITHUB_WORKSPACE" >/dev/null 2>&1 &
+          SERVER_PID=$!
+          sleep 1
+          BLUGER_FORCE_REMOTE=1 BLUGER_RAW_BASE="http://127.0.0.1:18931" \
+            "$INST" --target "$WORKDIR/remote-ok"
+          [[ -f "$WORKDIR/remote-ok/SKILL.md" && -f "$WORKDIR/remote-ok/scripts/bluger_cli.py" && -f "$WORKDIR/remote-ok/scripts/build-report.mjs" ]]
 
   validate-windows:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Check PowerShell installer syntax and dry-run
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run PSScriptAnalyzer & PowerShell syntax check
         shell: pwsh
         run: |
-          foreach ($f in @("install.ps1", "scripts/install.ps1")) {
-            $tokens = $null
-            $errors = $null
-            [System.Management.Automation.Language.Parser]::ParseFile($f, [ref]$tokens, [ref]$errors) | Out-Null
-            if ($errors.Count -gt 0) {
-              $errors | ForEach-Object { Write-Error $_.Message }
-              exit 1
-            }
+          Set-PSRepository -Name PSGallery -InstallationPolicy Trusted
+          Install-Module -Name PSScriptAnalyzer -Force -Confirm:$false -Scope CurrentUser
+          $results = Invoke-ScriptAnalyzer -Path scripts/install.ps1 -Severity Error,Warning
+          if ($results) {
+            $results | Format-Table -AutoSize
+            exit 1
           }
-          ./install.ps1 -Help
-          ./install.ps1 -Scope project -Agent all -DryRun
-          ./scripts/install.ps1 -Scope project -Agent every -DryRun
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/install.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          ./scripts/install.ps1 -Help
+          ./scripts/install.ps1 -Scope project -Agent all -DryRun
+
+      - name: Run bluger validation suite
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: node tests/validate.mjs
+
+      - name: Smoke test install.ps1 (vibe-coder presets, guards, sync, remote)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $WorkDir = Join-Path ([System.IO.Path]::GetTempPath()) ("bluger-smoke-" + [guid]::NewGuid().ToString("N"))
+          New-Item -ItemType Directory -Path $WorkDir -Force | Out-Null
+          Push-Location $WorkDir
+          $srv = $null
+          try {
+            $Installer = Join-Path $env:GITHUB_WORKSPACE "scripts\install.ps1"
+            & $Installer -Scope project -Agent codex
+            & $Installer -Scope project -Agent cursor
+            & $Installer -Scope project -Agent copilot
+            & $Installer -Scope project -Agent cline
+            $agents = [System.IO.File]::ReadAllText((Join-Path $WorkDir "AGENTS.md"))
+            if ($agents -notmatch [regex]::Escape('`.cursor/skills/bluger/SKILL.md`')) { throw "AGENTS.md missing cursor" }
+            if ($agents -notmatch [regex]::Escape('`.cline/skills/bluger/SKILL.md`')) { throw "AGENTS.md missing cline" }
+            & $Installer -Scope project -Agent every -Uninstall
+            if (Test-Path (Join-Path $WorkDir "AGENTS.md")) { throw "AGENTS.md should be removed" }
+
+            $srv = Start-Process -FilePath "python" -ArgumentList "-m", "http.server", "18932", "--directory", $env:GITHUB_WORKSPACE -PassThru -WindowStyle Hidden
+            Start-Sleep -Seconds 1
+            $env:BLUGER_FORCE_REMOTE = "1"
+            $env:BLUGER_RAW_BASE = "http://127.0.0.1:18932"
+            & $Installer -Target (Join-Path $WorkDir "remote-ok")
+            if (-not (Test-Path (Join-Path $WorkDir "remote-ok\scripts\bluger_cli.py"))) { throw "Remote missing bluger_cli.py" }
+          } finally {
+            Remove-Item Env:BLUGER_FORCE_REMOTE -ErrorAction SilentlyContinue
+            Remove-Item Env:BLUGER_RAW_BASE -ErrorAction SilentlyContinue
+            if ($srv -and (-not $srv.HasExited)) { Stop-Process -Id $srv.Id -Force -ErrorAction SilentlyContinue }
+            Pop-Location
+            Remove-Item -Path $WorkDir -Recurse -Force -ErrorAction SilentlyContinue
+          }

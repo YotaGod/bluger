@@ -15,7 +15,7 @@ usage() {
 bluger installer (Linux/macOS)
 
 Usage:
-  curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/install.sh | bash
+  curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/scripts/install.sh | bash
   install.sh [options]
 
 Options:
@@ -144,9 +144,11 @@ FILES=(
   "references/stack-playbooks.md"
   "references/report-template.md"
   "references/zero-cli-prompt.md"
+  "scripts/README.md"
   "scripts/redact.mjs"
   "scripts/next-report-path.mjs"
   "scripts/validate-report.mjs"
+  "scripts/build-report.mjs"
   "scripts/mcp_server.mjs"
   "scripts/bluger_cli.py"
 )

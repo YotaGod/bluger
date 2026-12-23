@@ -85,7 +85,7 @@ Trace how data flows into and out of the failing component without blindly scann
 3. **Write and validate the numbered debug report:**
    - Ensure `blu-result/bluger/reports/` exists (create it if missing).
    - Resolve helper scripts relative to **this skill's directory** (`<skill-dir>/scripts/`), not the target project's root:
-     - Determine `debug (N + 1).md`: run `node "<skill-dir>/scripts/next-report-path.mjs" .` (if Node.js is installed) or `python "<skill-dir>/scripts/bluger_cli.py" next-report-path .` (if Python 3 is installed), or inspect `blu-result/bluger/reports/` manually.
+     - Determine `debug (N + 1).md`: run `node "<skill-dir>/scripts/next-report-path.mjs" .` (if Node.js is installed) or `python "<skill-dir>/scripts/bluger_cli.py" next-report-path .` (if Python 3 is installed), or generate & validate in one step with `node "<skill-dir>/scripts/build-report.mjs" --config debug-run.json`, or inspect `blu-result/bluger/reports/` manually.
    - Write the new report to `blu-result/bluger/reports/debug (N + 1).md` (starting at `debug (1).md`) using [report-template.md](references/report-template.md). Write report prose in the user's language while keeping the 5 standard section headings.
    - **Never save raw secrets:** Redact API keys, tokens, passwords, private keys, and connection strings from log snippets (`node "<skill-dir>/scripts/redact.mjs" "<report>" --in-place` or `python "<skill-dir>/scripts/bluger_cli.py" redact "<report>" --in-place`, or redact manually), then verify structure (`validate-report.mjs` or `bluger_cli.py validate-report`).
 
@@ -97,5 +97,5 @@ Trace how data flows into and out of the failing component without blindly scann
 - [Stack Playbooks](references/stack-playbooks.md) — 11 debugging playbooks covering JS/TS, Serverless/Edge, Python, AI/LLM/RAG, Supabase/SQL, Mobile/Desktop, Go/Rust/PHP, JVM/.NET, Ruby/Elixir, C/C++/Games, and Cloud/Docker/CI.
 - [Report Template](references/report-template.md) — Standard format for `blu-result/bluger/reports/debug (X).md`.
 - [Zero-CLI & Vibe-Coder Prompt](references/zero-cli-prompt.md) — Ready-to-paste instructions for Lovable, Bolt, v0, Replit, Cursor, Windsurf, Copilot, Cline, ChatGPT, and Claude Web without any CLI scripts.
-- `scripts/redact.mjs`, `scripts/next-report-path.mjs`, `scripts/validate-report.mjs`, `scripts/mcp_server.mjs` — Optional Node.js helpers & MCP server.
+- [`scripts/README.md`](scripts/README.md) — Guide for optional Node.js helpers (`redact.mjs`, `next-report-path.mjs`, `validate-report.mjs`, `build-report.mjs`, `mcp_server.mjs`).
 - `scripts/bluger_cli.py` — Optional pure-stdlib Python 3 parity CLI & MCP server (for non-Node environments).

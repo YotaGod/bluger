@@ -25,7 +25,7 @@
 bluger installer (Windows PowerShell)
 
 Usage:
-  irm https://raw.githubusercontent.com/YotaGod/bluger/main/install.ps1 | iex
+  irm https://raw.githubusercontent.com/YotaGod/bluger/main/scripts/install.ps1 | iex
   install.ps1 [-Scope <project|global>] [-Agent <all|every|codex|claude|antigravity|cursor|windsurf|copilot|cline|gemini|opencode|universal>] [-Target <dir>] [-DryRun] [-Upgrade] [-Uninstall] [-Help]
 
 Options:
@@ -55,9 +55,11 @@ Repository:
         "references/stack-playbooks.md",
         "references/report-template.md",
         "references/zero-cli-prompt.md",
+        "scripts/README.md",
         "scripts/redact.mjs",
         "scripts/next-report-path.mjs",
         "scripts/validate-report.mjs",
+        "scripts/build-report.mjs",
         "scripts/mcp_server.mjs",
         "scripts/bluger_cli.py"
     )
