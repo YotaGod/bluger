@@ -8,23 +8,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [1.1.0] - 2026-12-23
 
 ### Added
-- **Report Builder CLI (`skills/bluger/scripts/build-report.mjs`) & Scripts Guide (`scripts/README.md`):** Enables any language/ecosystem to generate, redact, number (`debug (N + 1).md`), and validate debug reports in one command.
-- **Vibe-Coder & Multi-Language Playbooks (`references/stack-playbooks.md`, `references/root-cause-workflow.md`):** Added debugging playbooks for Java/Kotlin (Spring Boot/Ktor), C#/.NET (ASP.NET Core DI/EF Core), Ruby/Rails, Next.js Server Actions (`NEXT_REDIRECT`, Next 15 async `cookies()`), tRPC, AI SDK/LLM SSE streaming, webhook raw-body HMAC, Go race detection, Rust backtraces/Tokio, plus Bash/PowerShell/Python Non-Git recent-file inspection commands.
-- **Cline Agent Preset (`scripts/install.sh`, `scripts/install.ps1`):** Added `--agent cline` / `-Agent cline` (`.cline/skills/bluger` & `~/.cline/skills/bluger`) with dynamic `AGENTS.md` sync.
+- **Universal Multi-Language Playbooks & Workflow**:
+  - Expanded `skills/bluger/references/stack-playbooks.md` to 11 stacks covering JS/TS, Serverless/Edge (Workers/Bun/Deno/Lambda), Python, AI/LLM/RAG apps, BaaS/SQL, Mobile/Desktop (Flutter/RN/Swift/Kotlin/Tauri/Electron), Go/Rust/PHP, JVM/.NET, Ruby/Elixir, C/C++/Game Engines (Unity/Godot/Luau), and Cloud/Docker/CI.
+  - Updated `skills/bluger/references/root-cause-workflow.md` with cross-language error orientation (First-Error-First vs Bottom-Up vs Deepest `Caused by:`) and a cross-language test runner reproduction matrix.
+- **Dual-Runtime Helpers & Stdio MCP Server**:
+  - Added `skills/bluger/scripts/bluger_cli.py` (pure-stdlib Python 3 parity CLI + MCP server for non-Node environments).
+  - Added `skills/bluger/scripts/mcp_server.mjs` (Node.js stdio MCP server exposing `bluger_next_report_path`, `bluger_redact`, `bluger_validate_report`, `bluger_collect_context`).
+- **Zero-CLI & Multi-IDE Support**:
+  - Added `skills/bluger/references/zero-cli-prompt.md` for Lovable, Bolt.new, v0, Replit Agent, ChatGPT, and Claude Web.
+  - Added root `install.ps1` and `install.sh` matching `scripts/install.*`, wrapped `install.ps1` in `Install-Bluger` for `irm ... | iex` safety, added smart project auto-detection + `cline`, `gemini`, `every`, and synced `.cursor/rules/bluger.mdc`, `.windsurfrules`, `.clinerules`, and `GEMINI.md`.
 
 ### Fixed
-- **Strict `file:line` & Status Validation (`skills/bluger/scripts/validate-report.mjs`):** Rejected false-positive timestamps (`11:00`) and URL ports (`localhost:3000`) when no source `file:line` exists, enforced consistency between `Status: Resolved & Verified` and `Verification Results`, and expanded leak detection to AI/Cloud keys, PEM keys, and raw Bearer tokens.
-- **Comprehensive Secret Redaction (`skills/bluger/scripts/redact.mjs`):** Added redaction for headers (`x-api-key`, `cookie`, `set-cookie`, `x-csrf-token`), escaped/single-quoted/nested JSON secrets, query parameters, AI/Supabase/AWS keys (`AIza`, `sk-`, `sbp_`, `AKIA`), PEM keys, `@`-safe URL credentials, and Windows `pathToFileURL` CLI entrypoint guards across all scripts.
-- **CI, Tests & Repo Hygiene:** Updated `.gitignore` (`__pycache__/`, `*.pyc`, `node_modules/`), expanded `tests/validate.mjs` helper/link/version assertions, and added `shellcheck`, `PSScriptAnalyzer`, plus full Linux/Windows installer smoke tests to `.github/workflows/validate.yml`.
+- Tightened `file:line` validation regex in `validate-report.mjs` so timestamps (`10:30`) and URLs (`http://localhost:3000`) do not produce false positives.
+- Expanded secret redaction in `redact.mjs` and `bluger_cli.py` for OpenAI, Anthropic, Google/Gemini `AIza`, AWS `AKIA`, Slack, Stripe webhooks, PEM private keys, and URL query tokens.
+- Clarified `<skill-dir>/scripts/` resolution in `SKILL.md` so global installs never look for `scripts/` inside the target project root.
 
 ## [1.0.0] - 2026-12-23
 
 ### Added
 - `skills/bluger/SKILL.md`: Core 4-step evidence-based debugging lifecycle (Evidence Collection with non-git fallback, Architecture & Impact Tracing with stale-map check, Root-Cause Hypothesis & Minimal Fix with escalation guardrails, Verification & Reporting).
-- `skills/bluger/references/root-cause-workflow.md`: Systematic guide for cross-language stack-trace triage, vibe-coder input/environment triage (Bolt, Lovable, v0, Replit, Cursor, Windsurf, Antigravity), symptom vs. root-cause separation, `git diff` regression isolation, CI-vs-local drift, and `bluarc` impact tracing.
-- `skills/bluger/references/stack-playbooks.md`: Lazy-section multi-language and vibe-coder stack playbooks (JS/TS/Bun/Deno, Python Web/AI/Desktop, Supabase/Firebase/Clerk/Stripe, Flutter/RN/Capacitor/Electron/Tauri, Go/Rust/Laravel/Rails/Java/.NET, Cloud/Docker/CI, plus Universal Fallback).
+- `skills/bluger/references/root-cause-workflow.md`: Systematic guide for stack-trace triage, vibe-coder input triage (screenshots/console/short prompts), symptom vs. root-cause analysis, `git diff` regression isolation, CI-vs-local drift, and `bluarc` impact tracing.
+- `skills/bluger/references/stack-playbooks.md`: Initial multi-language and vibe-coder stack playbooks.
 - `skills/bluger/references/report-template.md`: Standardized English-headed report format for `blu-result/bluger/reports/debug (X).md` (with prose matching the user's language).
 - `skills/bluger/scripts/`: Optional Node.js helper scripts (`redact.mjs`, `next-report-path.mjs`, `validate-report.mjs`) with runtime-agnostic fallback instructions.
-- `scripts/install.sh` and `scripts/install.ps1`: Cross-platform installers supporting `codex`, `claude`, `antigravity`, `cursor`, `windsurf`, `copilot`, `opencode`, and `universal`, plus `--scope`, `--target`, `--dry-run`, `--upgrade`, `--uninstall`, `--help`, and `AGENTS.md`/`CLAUDE.md`/`.github/copilot-instructions.md` sync.
+- `scripts/install.sh` and `scripts/install.ps1`: Cross-platform installers and instruction file sync.
 - `tests/scenarios/root-cause-trace.md`, `tests/fixtures/regression-sample/`, `tests/fixtures/non-git-python-sample/`, and `tests/validate.mjs`: End-to-end validation scenario, multi-stack/non-git fixtures, and automated validation suite.
 - `.gitattributes` and `.github/workflows/validate.yml`: Line-ending normalization and CI validation workflow.
