@@ -449,37 +449,37 @@ sync_all_project_instructions() {
   local agents_paths claude_paths copilot_paths cursor_paths windsurf_paths cline_paths gemini_paths
 
   agents_paths="$(collect_installed_agents_md_paths)"
-  claude_paths=""; if [[ -f ".claude/skills/bluger/SKILL.md" ]]; then claude_paths='`.claude/skills/bluger/SKILL.md`'; fi
-  copilot_paths=""; if [[ -f ".github/skills/bluger/SKILL.md" ]]; then copilot_paths='`.github/skills/bluger/SKILL.md`'; fi
+  claude_paths=""; if [[ -f ".claude/skills/bluger/SKILL.md" ]]; then claude_paths="\`.claude/skills/bluger/SKILL.md\`"; fi
+  copilot_paths=""; if [[ -f ".github/skills/bluger/SKILL.md" ]]; then copilot_paths="\`.github/skills/bluger/SKILL.md\`"; fi
 
   cursor_paths=""
   if [[ -f ".cursor/skills/bluger/SKILL.md" ]]; then
-    cursor_paths='`.cursor/skills/bluger/SKILL.md`'
+    cursor_paths="\`.cursor/skills/bluger/SKILL.md\`"
   elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
-    cursor_paths='`.agents/skills/bluger/SKILL.md`'
+    cursor_paths="\`.agents/skills/bluger/SKILL.md\`"
   fi
 
   windsurf_paths=""
   if [[ -f ".windsurf/skills/bluger/SKILL.md" ]]; then
-    windsurf_paths='`.windsurf/skills/bluger/SKILL.md`'
+    windsurf_paths="\`.windsurf/skills/bluger/SKILL.md\`"
   elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
-    windsurf_paths='`.agents/skills/bluger/SKILL.md`'
+    windsurf_paths="\`.agents/skills/bluger/SKILL.md\`"
   fi
 
   cline_paths=""
   if [[ -f ".cline/skills/bluger/SKILL.md" ]]; then
-    cline_paths='`.cline/skills/bluger/SKILL.md`'
+    cline_paths="\`.cline/skills/bluger/SKILL.md\`"
   elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
-    cline_paths='`.agents/skills/bluger/SKILL.md`'
+    cline_paths="\`.agents/skills/bluger/SKILL.md\`"
   fi
 
   gemini_paths=""
   if [[ -f ".gemini/skills/bluger/SKILL.md" ]]; then
-    gemini_paths='`.gemini/skills/bluger/SKILL.md`'
+    gemini_paths="\`.gemini/skills/bluger/SKILL.md\`"
   elif [[ -f ".agent/skills/bluger/SKILL.md" ]]; then
-    gemini_paths='`.agent/skills/bluger/SKILL.md`'
+    gemini_paths="\`.agent/skills/bluger/SKILL.md\`"
   elif [[ "$UNINSTALL" != true && "$AGENT" == "every" ]]; then
-    gemini_paths='`.agents/skills/bluger/SKILL.md`'
+    gemini_paths="\`.agents/skills/bluger/SKILL.md\`"
   fi
 
   if [[ "$UNINSTALL" == true ]]; then
