@@ -15,17 +15,24 @@ usage() {
 bluger installer (Linux/macOS)
 
 Usage:
+  curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/install.sh | bash
   install.sh [options]
 
 Options:
-  --scope <project|global>                              Install into current project or user home (default: global)
-  --agent <all|codex|claude|antigravity|opencode|universal>
-                                                        Target AI agent directory (default: all)
-  --target <dir>                                        Install into a custom target directory (overrides --agent)
-  --dry-run                                             Show planned actions without writing files
-  --upgrade                                             Overwrite existing bluger skill files and clean stale files
-  --uninstall                                           Remove installed bluger skill files for selected scope/agent
-  --help                                                Show this help message
+  --scope <project|global>
+      Install into current project or user home (default: global)
+  --agent <all|every|codex|claude|antigravity|cursor|windsurf|copilot|cline|gemini|opencode|universal>
+      Target AI agent directory (default: all; 'universal' = .agents; 'every' = all IDEs + all rule files)
+  --target <dir>
+      Install into a custom target directory (overrides --agent)
+  --dry-run
+      Show planned actions without writing files
+  --upgrade
+      Overwrite existing bluger skill files and clean stale files
+  --uninstall
+      Remove installed bluger skill files for selected scope/agent
+  --help
+      Show this help message
 
 Repository:
   https://github.com/YotaGod/bluger
@@ -104,30 +111,44 @@ case "$SCOPE" in
 esac
 
 case "$AGENT" in
-  all|codex|claude|antigravity|opencode|universal) ;;
+  all|every|codex|claude|antigravity|cursor|windsurf|copilot|cline|gemini|opencode|universal) ;;
   *)
-    echo "Invalid --agent '$AGENT'. Must be 'all', 'codex', 'claude', 'antigravity', 'opencode', or 'universal'." >&2
+    echo "Invalid --agent '$AGENT'." >&2
     exit 1
     ;;
 esac
 
-if ! SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd)"; then
-  SCRIPT_DIR="$(pwd)"
+SCRIPT_DIR=""
+if [[ -n "${BASH_SOURCE[0]:-}" && -f "${BASH_SOURCE[0]}" ]]; then
+  SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || true)"
 fi
-if ! REPO_ROOT="$(cd "$SCRIPT_DIR/.." 2>/dev/null && pwd)"; then
-  REPO_ROOT="$SCRIPT_DIR"
+
+LOCAL_SKILL_DIR=""
+if [[ "${BLUGER_FORCE_REMOTE:-0}" != "1" ]]; then
+  for cand in "${SCRIPT_DIR:+$SCRIPT_DIR/skills/bluger}" "${SCRIPT_DIR:+$SCRIPT_DIR/../skills/bluger}" "$(pwd)/skills/bluger"; do
+    if [[ -n "$cand" && -f "$cand/SKILL.md" ]]; then
+      LOCAL_SKILL_DIR="$cand"
+      break
+    fi
+  done
 fi
-LOCAL_SKILL_DIR="$REPO_ROOT/skills/bluger"
 
 USE_LOCAL=false
-if [[ "${BLUGER_FORCE_REMOTE:-0}" != "1" && -f "$LOCAL_SKILL_DIR/SKILL.md" ]]; then
+if [[ -n "$LOCAL_SKILL_DIR" ]]; then
   USE_LOCAL=true
 fi
 
 FILES=(
   "SKILL.md"
   "references/root-cause-workflow.md"
+  "references/stack-playbooks.md"
   "references/report-template.md"
+  "references/zero-cli-prompt.md"
+  "scripts/redact.mjs"
+  "scripts/next-report-path.mjs"
+  "scripts/validate-report.mjs"
+  "scripts/mcp_server.mjs"
+  "scripts/bluger_cli.py"
 )
 
 get_targets() {
@@ -138,17 +159,42 @@ get_targets() {
 
   local targets=()
   if [[ "$SCOPE" == "project" ]]; then
-    [[ "$AGENT" == "all" || "$AGENT" == "codex" ]] && targets+=(".codex/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "claude" ]] && targets+=(".claude/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "antigravity" ]] && targets+=(".agent/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "opencode" ]] && targets+=(".opencode/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "universal" ]] && targets+=(".agents/skills/bluger")
+    if [[ "$AGENT" == "every" ]]; then
+      targets=(".codex/skills/bluger" ".claude/skills/bluger" ".agent/skills/bluger" ".cursor/skills/bluger" ".windsurf/skills/bluger" ".github/skills/bluger" ".cline/skills/bluger" ".gemini/skills/bluger" ".opencode/skills/bluger" ".agents/skills/bluger")
+    elif [[ "$AGENT" == "all" ]]; then
+      targets+=(".agents/skills/bluger")
+      [[ -d ".codex" ]] && targets+=(".codex/skills/bluger")
+      [[ -d ".claude" ]] && targets+=(".claude/skills/bluger")
+      [[ -d ".agent" ]] && targets+=(".agent/skills/bluger")
+      { [[ -d ".cursor" ]] || [[ -f ".cursorrules" ]]; } && targets+=(".cursor/skills/bluger")
+      { [[ -d ".windsurf" ]] || [[ -f ".windsurfrules" ]]; } && targets+=(".windsurf/skills/bluger")
+      [[ -d ".github" ]] && targets+=(".github/skills/bluger")
+      { [[ -d ".cline" ]] || [[ -f ".clinerules" ]] || [[ -f ".roomodes" ]]; } && targets+=(".cline/skills/bluger")
+      { [[ -d ".gemini" ]] || [[ -f "GEMINI.md" ]]; } && targets+=(".gemini/skills/bluger")
+      [[ -d ".opencode" ]] && targets+=(".opencode/skills/bluger")
+    else
+      [[ "$AGENT" == "codex" ]] && targets+=(".codex/skills/bluger")
+      [[ "$AGENT" == "claude" ]] && targets+=(".claude/skills/bluger")
+      [[ "$AGENT" == "antigravity" ]] && targets+=(".agent/skills/bluger")
+      [[ "$AGENT" == "cursor" ]] && targets+=(".cursor/skills/bluger")
+      [[ "$AGENT" == "windsurf" ]] && targets+=(".windsurf/skills/bluger")
+      [[ "$AGENT" == "copilot" ]] && targets+=(".github/skills/bluger")
+      [[ "$AGENT" == "cline" ]] && targets+=(".cline/skills/bluger")
+      [[ "$AGENT" == "gemini" ]] && targets+=(".gemini/skills/bluger")
+      [[ "$AGENT" == "opencode" ]] && targets+=(".opencode/skills/bluger")
+      [[ "$AGENT" == "universal" ]] && targets+=(".agents/skills/bluger")
+    fi
   else
-    [[ "$AGENT" == "all" || "$AGENT" == "codex" ]] && targets+=("$HOME/.codex/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "claude" ]] && targets+=("$HOME/.claude/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "antigravity" ]] && targets+=("$HOME/.gemini/antigravity/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "opencode" ]] && targets+=("$HOME/.config/opencode/skills/bluger")
-    [[ "$AGENT" == "all" || "$AGENT" == "universal" ]] && targets+=("$HOME/.agents/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "codex" ]] && targets+=("$HOME/.codex/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "claude" ]] && targets+=("$HOME/.claude/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "antigravity" ]] && targets+=("$HOME/.gemini/antigravity/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "cursor" ]] && targets+=("$HOME/.cursor/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "windsurf" ]] && targets+=("$HOME/.codeium/windsurf/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "copilot" ]] && targets+=("$HOME/.copilot/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "cline" ]] && targets+=("$HOME/.cline/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "gemini" ]] && targets+=("$HOME/.gemini/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "opencode" ]] && targets+=("$HOME/.config/opencode/skills/bluger")
+    [[ "$AGENT" == "all" || "$AGENT" == "every" || "$AGENT" == "universal" ]] && targets+=("$HOME/.agents/skills/bluger")
   fi
   printf '%s\n' "${targets[@]}"
 }
@@ -315,6 +361,7 @@ remove_bluger_block_in_place() {
 sync_instruction_file() {
   local file="$1"
   local paths_text="$2"
+  local frontmatter="${3:-}"
 
   if [[ -z "$paths_text" ]]; then
     remove_bluger_block_in_place "$file"
@@ -329,8 +376,8 @@ sync_instruction_file() {
   local block
   block=$(cat <<EOF
 <!-- bluger:start -->${created_marker}
-## bluger — Evidence-Based Root-Cause & Impact Tracing Skill
-- Use the \`bluger\` skill (${paths_text}) to investigate bugs, failed tests, and regressions using error logs, \`git diff\`, data flow, and \`bluarc\` architecture maps, and save verified reports to \`blu-result/bluger/reports/debug (X).md\`.
+## bluger - Evidence-Based Root-Cause & Impact Tracing Skill
+- Use the \`bluger\` skill (${paths_text}) to investigate bugs, failed tests, and regressions across any language/framework using error logs, \`git diff\` (or recent files), data flow, and \`bluarc\` architecture maps, and save verified reports to \`blu-result/bluger/reports/debug (X).md\`.
 - Always cite \`file:line\` evidence, apply minimal targeted fixes without breaking unrelated features, and re-run failing scenarios honestly.
 <!-- bluger:end -->
 EOF
@@ -356,7 +403,8 @@ EOF
       printf '\n%s\n' "$block" >> "$file"
     fi
   else
-    printf '%s\n' "$block" > "$file"
+    mkdir -p "$(dirname "$file")"
+    printf '%s%s\n' "$frontmatter" "$block" > "$file"
   fi
   echo "  [ok] synced $file"
 }
@@ -365,6 +413,9 @@ collect_installed_agents_md_paths() {
   local items=()
   [[ -f ".codex/skills/bluger/SKILL.md" ]] && items+=("\`.codex/skills/bluger/SKILL.md\`")
   [[ -f ".agent/skills/bluger/SKILL.md" ]] && items+=("\`.agent/skills/bluger/SKILL.md\`")
+  [[ -f ".cursor/skills/bluger/SKILL.md" ]] && items+=("\`.cursor/skills/bluger/SKILL.md\`")
+  [[ -f ".windsurf/skills/bluger/SKILL.md" ]] && items+=("\`.windsurf/skills/bluger/SKILL.md\`")
+  [[ -f ".cline/skills/bluger/SKILL.md" ]] && items+=("\`.cline/skills/bluger/SKILL.md\`")
   [[ -f ".opencode/skills/bluger/SKILL.md" ]] && items+=("\`.opencode/skills/bluger/SKILL.md\`")
   [[ -f ".agents/skills/bluger/SKILL.md" ]] && items+=("\`.agents/skills/bluger/SKILL.md\`")
 
@@ -380,10 +431,43 @@ collect_installed_agents_md_paths() {
   echo "$out"
 }
 
-collect_installed_claude_md_paths() {
-  if [[ -f ".claude/skills/bluger/SKILL.md" ]]; then
-    echo "\`.claude/skills/bluger/SKILL.md\`"
+sync_all_project_instructions() {
+  local cursor_header=$'---\ndescription: bluger evidence-based root-cause debugging rules\nglobs:\nalwaysApply: true\n---\n\n'
+  local agents_paths claude_paths copilot_paths cursor_paths windsurf_paths cline_paths gemini_paths
+
+  agents_paths="$(collect_installed_agents_md_paths)"
+  claude_paths=""; [[ -f ".claude/skills/bluger/SKILL.md" ]] && claude_paths='`.claude/skills/bluger/SKILL.md`'
+  copilot_paths=""; [[ -f ".github/skills/bluger/SKILL.md" ]] && copilot_paths='`.github/skills/bluger/SKILL.md`'
+  cursor_paths=""; [[ -f ".cursor/skills/bluger/SKILL.md" ]] && cursor_paths='`.cursor/skills/bluger/SKILL.md`' || { [[ "$AGENT" == "every" ]] && cursor_paths='`.agents/skills/bluger/SKILL.md`'; }
+  windsurf_paths=""; [[ -f ".windsurf/skills/bluger/SKILL.md" ]] && windsurf_paths='`.windsurf/skills/bluger/SKILL.md`' || { [[ "$AGENT" == "every" ]] && windsurf_paths='`.agents/skills/bluger/SKILL.md`'; }
+  cline_paths=""; [[ -f ".cline/skills/bluger/SKILL.md" ]] && cline_paths='`.cline/skills/bluger/SKILL.md`' || { [[ "$AGENT" == "every" ]] && cline_paths='`.agents/skills/bluger/SKILL.md`'; }
+  gemini_paths=""
+  if [[ -f ".gemini/skills/bluger/SKILL.md" ]]; then
+    gemini_paths='`.gemini/skills/bluger/SKILL.md`'
+  elif [[ -f ".agent/skills/bluger/SKILL.md" ]]; then
+    gemini_paths='`.agent/skills/bluger/SKILL.md`'
+  elif [[ "$AGENT" == "every" ]]; then
+    gemini_paths='`.agents/skills/bluger/SKILL.md`'
   fi
+
+  if [[ "$UNINSTALL" == true ]]; then
+    sync_instruction_file "AGENTS.md" "$agents_paths"
+    sync_instruction_file "CLAUDE.md" "$claude_paths"
+    sync_instruction_file ".github/copilot-instructions.md" "$copilot_paths"
+    sync_instruction_file ".cursor/rules/bluger.mdc" "$cursor_paths"
+    sync_instruction_file ".windsurfrules" "$windsurf_paths"
+    sync_instruction_file ".clinerules" "$cline_paths"
+    sync_instruction_file "GEMINI.md" "$gemini_paths"
+    return 0
+  fi
+
+  [[ -n "$agents_paths" || -f "AGENTS.md" ]] && sync_instruction_file "AGENTS.md" "$agents_paths"
+  [[ -n "$claude_paths" || -f "CLAUDE.md" ]] && sync_instruction_file "CLAUDE.md" "$claude_paths"
+  [[ -n "$copilot_paths" || -f ".github/copilot-instructions.md" ]] && sync_instruction_file ".github/copilot-instructions.md" "$copilot_paths"
+  [[ -n "$cursor_paths" || -f ".cursor/rules/bluger.mdc" ]] && sync_instruction_file ".cursor/rules/bluger.mdc" "$cursor_paths" "$cursor_header"
+  [[ -n "$windsurf_paths" || -f ".windsurfrules" ]] && sync_instruction_file ".windsurfrules" "$windsurf_paths"
+  [[ -n "$cline_paths" || -f ".clinerules" ]] && sync_instruction_file ".clinerules" "$cline_paths"
+  [[ -n "$gemini_paths" || -f "GEMINI.md" ]] && sync_instruction_file "GEMINI.md" "$gemini_paths"
 }
 
 if [[ "$UNINSTALL" == true ]]; then
@@ -392,14 +476,7 @@ if [[ "$UNINSTALL" == true ]]; then
   done < <(get_targets)
 
   if [[ "$SCOPE" == "project" && -z "$CUSTOM_TARGET" ]]; then
-    AGENTS_PATHS="$(collect_installed_agents_md_paths)"
-    CLAUDE_PATHS="$(collect_installed_claude_md_paths)"
-    if [[ -n "$AGENTS_PATHS" || -f "AGENTS.md" ]]; then
-      sync_instruction_file "AGENTS.md" "$AGENTS_PATHS"
-    fi
-    if [[ -n "$CLAUDE_PATHS" || -f "CLAUDE.md" ]]; then
-      sync_instruction_file "CLAUDE.md" "$CLAUDE_PATHS"
-    fi
+    sync_all_project_instructions
   fi
 
   echo "Done ($REPO_URL)."
@@ -412,14 +489,7 @@ done < <(get_targets)
 
 if [[ "$SCOPE" == "project" && -z "$CUSTOM_TARGET" ]]; then
   echo "Syncing project agent instruction files..."
-  AGENTS_PATHS="$(collect_installed_agents_md_paths)"
-  CLAUDE_PATHS="$(collect_installed_claude_md_paths)"
-  if [[ -n "$AGENTS_PATHS" || -f "AGENTS.md" ]]; then
-    sync_instruction_file "AGENTS.md" "$AGENTS_PATHS"
-  fi
-  if [[ -n "$CLAUDE_PATHS" || -f "CLAUDE.md" ]]; then
-    sync_instruction_file "CLAUDE.md" "$CLAUDE_PATHS"
-  fi
+  sync_all_project_instructions
 fi
 
 echo "Done ($REPO_URL)."

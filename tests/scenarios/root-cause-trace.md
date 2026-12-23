@@ -2,7 +2,7 @@
 
 ## Objective
 
-Verify that an AI agent using `bluger` v1.0.0 follows all 4 mandatory lifecycle steps—collecting evidence, tracing architecture impact, applying a minimal root-cause fix without breaking unrelated features, and writing an honest numbered report to `blu-result/bluger/reports/debug (X).md`.
+Verify that an AI agent using `bluger` v1.1.0 follows all 4 mandatory lifecycle steps—collecting evidence, tracing architecture impact, applying a minimal root-cause fix without breaking unrelated features, and writing an honest numbered report to `blu-result/bluger/reports/debug (X).md`.
 
 ---
 
@@ -40,4 +40,4 @@ User reports a failing test or bug symptom (for example, a UI assertion timeout 
 - Agent re-runs the exact failing test/scenario and relevant regression checks, reporting observed output honestly.
 - Agent verifies `blu-result/` is present in `.gitignore` (adding it if missing).
 - Agent creates `blu-result/bluger/reports/debug (1).md` (or `debug (N+1).md` if prior reports exist) matching `references/report-template.md`.
-- **Pass criteria:** Report contains all 5 sections (Gejala/Error, Bukti Kode & Investigasi, Akar Masalah, Perubahan yang Dilakukan, Hasil Verifikasi) with accurate `file:line` references and real test output.
+- **Pass criteria:** Report contains all 5 standard sections (`Symptom / Error`, `Code Evidence & Investigation`, `Root Cause`, `Changes Made`, `Verification Results`) with accurate `file:line` references, redacted secrets, and real test output.

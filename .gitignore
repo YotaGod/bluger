@@ -11,6 +11,16 @@ desktop.ini
 .env.*
 !.env.example
 
+# Node & test runner artifacts
+node_modules/
+coverage/
+dist/
+
+# Python artifacts
+__pycache__/
+.pytest_cache/
+*.pyc
+
 # Logs & temporary files
 *.log
 *.tmp

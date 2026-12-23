@@ -2,23 +2,23 @@
 
 Save every completed debugging report to `blu-result/bluger/reports/debug (X).md`, where `X` is `max(existing N) + 1` (starting at `1`).
 
-Use the following structure without omitting required sections:
+Keep the 5 standard section headings below so automated validators can check report structure; write the prose inside each section in the user's preferred language.
 
 ```markdown
 # Debug Report #X — <Short Descriptive Title>
 
 - **Date:** YYYY-MM-DD HH:MM (Local)
 - **Target Project / Module:** `<project-name>` / `<module-or-route>`
-- **Trigger / Source:** <e.g., Failed Playwright test, CI log, bluapi report, user bug report>
+- **Trigger / Source:** <e.g., Failed test, CI log, DevTools console, blupaw/bluapi report, user bug report>
 - **Status:** <Resolved & Verified | Partially Verified | Blocked / Not Executed>
 
 ---
 
-## 1. Gejala / Error (Symptom)
+## 1. Symptom / Error
 
 - **Error / Failure Message:**
   ```text
-  <Exact error message, status code, or failing assertion>
+  <Exact redacted error message, status code, or failing assertion>
   ```
 - **Reproduction Command / Flow:**
   `<exact command or steps>`
@@ -27,10 +27,10 @@ Use the following structure without omitting required sections:
 
 ---
 
-## 2. Bukti Kode & Investigasi (Code Evidence & Investigation)
+## 2. Code Evidence & Investigation
 
-- **Git Context (`git status` / `git diff` / `git log`):**
-  - `<Summary of relevant uncommitted changes or recent commits>`
+- **Repository Context (`git status` / `git diff` or Non-Git recent files):**
+  - `<Summary of relevant uncommitted changes, recent commits, or recently modified files>`
 - **Architecture & Impact Trace (`bluarc`):**
   - **Map Used:** `<blu-result/bluarc/codebase-map.md | .agents/codebase-map.md | Not available (traced manually)>`
   - **Data Flow:** `<Trigger> -> <Handler/Service> -> <Failing Point>`
@@ -41,21 +41,21 @@ Use the following structure without omitting required sections:
 
 ---
 
-## 3. Akar Masalah (Root Cause)
+## 3. Root Cause
 
 - **Symptom:** `<What failed visibly>`
 - **Root Cause:** `<Exact underlying defect explaining why the failure occurred, backed by the code evidence above>`
 
 ---
 
-## 4. Perubahan yang Dilakukan (Changes Made)
+## 4. Changes Made
 
 - `path/to/file.ext` (`L120-L132`): `<Minimal fix applied and why it does not break connected modules>`
 - `.gitignore`: `<Confirmed blu-result/ is ignored | Added blu-result/>`
 
 ---
 
-## 5. Hasil Verifikasi (Verification Results)
+## 5. Verification Results
 
 - **Re-run of Failing Scenario:**
   - Command: `<exact command run>`

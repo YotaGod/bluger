@@ -1,0 +1,44 @@
+name: Validate bluger
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  validate-linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Check bash installer syntax and dry-run
+        run: |
+          bash -n scripts/install.sh
+          bash scripts/install.sh --help
+          bash scripts/install.sh --scope project --agent all --dry-run
+
+      - name: Run bluger validation suite
+        run: node tests/validate.mjs
+
+  validate-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check PowerShell installer syntax and dry-run
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile("scripts/install.ps1", [ref]$tokens, [ref]$errors) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_.Message }
+            exit 1
+          }
+          ./scripts/install.ps1 -Help
+          ./scripts/install.ps1 -Scope project -Agent all -DryRun
