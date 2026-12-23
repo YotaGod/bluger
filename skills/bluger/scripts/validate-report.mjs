@@ -51,6 +51,17 @@ export function validateReportContent(content) {
     errors.push("Missing file:line code evidence reference.");
   }
 
+  const statusMatch = content.match(/^-\s*\*\*Status:\*\*\s*(.+)$/m);
+  if (statusMatch && /Resolved\s*&\s*Verified/i.test(statusMatch[1])) {
+    const sec5Match = content.match(/^##\s+5\.\s+Verification Results[\s\S]*$/m);
+    if (sec5Match) {
+      const primaryResult = sec5Match[0].match(/^-\s*\*\*Re-run of Failing Scenario:\*\*[\s\S]*?^\s*-\s*Result:\s*(.+)$/m);
+      if (primaryResult && /\b(?:NOT RUN|FAIL|BLOCKED)\b/i.test(primaryResult[1])) {
+        errors.push(`Status claims 'Resolved & Verified' but Verification Results reports '${primaryResult[1].trim()}'.`);
+      }
+    }
+  }
+
   for (const leak of SECRET_LEAK_PATTERNS) {
     if (leak.test(content)) {
       errors.push(`Potential unredacted secret detected (${leak}). Run redact helper before saving.`);

@@ -10,6 +10,12 @@ Use this reference during **Step 1 (Evidence Collection)** and **Step 2 (Archite
 - **Hydration Mismatch (`Hydration failed because the initial UI does not match...`):**
   - Check for non-deterministic values during SSR (`Date.now()`, `Math.random()`, `window`/`localStorage` read during initial render) or invalid HTML nesting (`<p>` inside `<p>`, `<button>` inside `<button>`).
   - Verify `"use client"` directives are present on components using React hooks (`useState`, `useEffect`) or browser APIs.
+- **Next.js Server Actions, Async Request APIs & `tRPC` Traps:**
+  - `redirect()` and `notFound()` throw Next.js control-flow errors (`NEXT_REDIRECT`); wrapping them inside `try { ... } catch` silently breaks navigation. Move them outside `try/catch` or rethrow control-flow errors.
+  - Next.js 15+ makes `cookies()`, `headers()`, and `params` async (`await cookies()`); missing `await` yields `undefined` tokens.
+  - In `tRPC`, check `TRPCError` codes (`UNAUTHORIZED` vs `BAD_REQUEST`) and verify `superjson` transformer parity between server and client.
+- **Webhook Signature Failures (`Stripe` / `Clerk` / `GitHub`):**
+  - HMAC signature checks require raw request bytes (`await req.text()` / `express.raw()`), never pre-parsed `await req.json()`.
 - **Env Vars `undefined` in Browser:**
   - Next.js exposes only `NEXT_PUBLIC_*`; Vite exposes only `VITE_*`; Astro uses `PUBLIC_*`. Server-only secrets read in client bundles evaluate to `undefined`.
 - **Stale Build / Dev Cache:**
@@ -121,6 +127,15 @@ Use this reference during **Step 1 (Evidence Collection)** and **Step 2 (Archite
   - Check case-sensitive file imports (`./Card` vs `./card` fails on Linux).
   - Check missing build-time vs runtime environment variables in Vercel/Cloudflare/GitHub Secrets.
   - Check container port binding (`127.0.0.1` vs `0.0.0.0`) in Docker/Compose.
+
+---
+
+## 12. Universal / Unlisted Language Fallback
+
+When debugging a language or framework not listed above (e.g., Haskell, Scala, Lua, Perl, R, Solidity, embedded C, shell scripts):
+1. Isolate the **first application-owned frame** (filename, line number, symbol) from the compiler, interpreter, or runtime log.
+2. Check dependency manifests, runtime/toolchain versions, environment variables, and recent `git diff` (or recent mtime files in Non-Git directories).
+3. Run the minimal native unit/check command directly and verify the root-cause patch without silencing errors or weakening assertions.
 
 ---
 

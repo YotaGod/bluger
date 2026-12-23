@@ -16,11 +16,17 @@ jobs:
         with:
           node-version: "20"
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Check bash installer syntax and dry-run
         run: |
+          bash -n install.sh
           bash -n scripts/install.sh
-          bash scripts/install.sh --help
-          bash scripts/install.sh --scope project --agent all --dry-run
+          bash install.sh --help
+          bash install.sh --scope project --agent all --dry-run
+          bash scripts/install.sh --scope project --agent every --dry-run
 
       - name: Run bluger validation suite
         run: node tests/validate.mjs
@@ -33,12 +39,15 @@ jobs:
       - name: Check PowerShell installer syntax and dry-run
         shell: pwsh
         run: |
-          $tokens = $null
-          $errors = $null
-          [System.Management.Automation.Language.Parser]::ParseFile("scripts/install.ps1", [ref]$tokens, [ref]$errors) | Out-Null
-          if ($errors.Count -gt 0) {
-            $errors | ForEach-Object { Write-Error $_.Message }
-            exit 1
+          foreach ($f in @("install.ps1", "scripts/install.ps1")) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($f, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $errors | ForEach-Object { Write-Error $_.Message }
+              exit 1
+            }
           }
-          ./scripts/install.ps1 -Help
-          ./scripts/install.ps1 -Scope project -Agent all -DryRun
+          ./install.ps1 -Help
+          ./install.ps1 -Scope project -Agent all -DryRun
+          ./scripts/install.ps1 -Scope project -Agent every -DryRun

@@ -161,7 +161,8 @@ Repository:
             $Updated = [regex]::Replace($Raw, "(?s)\r?\n<!-- bluger:start -->.*?<!-- bluger:end -->", "")
         }
 
-        if ($HasCreatedMarker -and [string]::IsNullOrWhiteSpace($Updated)) {
+        $StrippedFrontmatter = if ($FilePath -like "*bluger.mdc") { [regex]::Replace($Updated, "(?s)^---\r?\n.*?\r?\n---", "") } else { $Updated }
+        if ($HasCreatedMarker -and [string]::IsNullOrWhiteSpace($StrippedFrontmatter)) {
             if ($PSCmdlet.ShouldProcess($FilePath, "Remove installer-created instruction file")) {
                 Remove-Item -Path $AbsPath -Force
                 Write-Output "  [ok] removed installer-created $FilePath"

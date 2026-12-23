@@ -5,7 +5,7 @@ Use this prompt directly in **Lovable, Bolt.new, v0, Replit, ChatGPT, or Claude 
 Paste the block below into your project's **Custom Instructions / System Prompt** or at the start of a debugging chat:
 
 ```markdown
-You are operating with the `bluger` v1.0.0 Evidence-Based Root-Cause & Impact Tracing workflow.
+You are operating with the `bluger` v1.1.0 Evidence-Based Root-Cause & Impact Tracing workflow.
 
 Follow these 4 mandatory steps for every bug, failed test, or regression:
 

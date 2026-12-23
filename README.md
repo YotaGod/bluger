@@ -97,9 +97,11 @@ bluger/
 │       │   ├── report-template.md
 │       │   └── zero-cli-prompt.md
 │       └── scripts/
+│           ├── README.md
 │           ├── redact.mjs
 │           ├── next-report-path.mjs
 │           ├── validate-report.mjs
+│           ├── build-report.mjs
 │           ├── mcp_server.mjs
 │           └── bluger_cli.py
 ├── scripts/
@@ -126,7 +128,7 @@ bluger/
 `bluger` works standalone or alongside the rest of the ecosystem skills:
 
 - **`bluarc`:** Consumes `blu-result/bluarc/codebase-map.md` or `.agents/codebase-map.md` to trace module boundaries and blast radius.
-- **`blupaw`:** Reads UI/E2E failure reports in `blu-result/blupaw/reports/` and Playwright artifacts in `.blupaw/artifacts/`.
+- **`blupaw`:** Reads UI/E2E failure reports in `blu-result/blupaw/reports/` and Playwright/test artifacts in `blu-result/blupaw/artifacts/` (or `.blupaw/artifacts/`).
 - **`bluapi`:** Reads API/contract failure reports in `blu-result/bluapi/reports/`.
 
 ---

@@ -103,6 +103,17 @@ def validate_report_content(content: str) -> list:
             errors.append(f"Missing required section matching: {pat.pattern}")
     if not FILE_LINE_REGEX.search(content):
         errors.append("Missing file:line code evidence reference.")
+    status_match = re.search(r"^-\s*\*\*Status:\*\*\s*(.+)$", content, re.MULTILINE)
+    if status_match and re.search(r"Resolved\s*&\s*Verified", status_match.group(1), re.IGNORECASE):
+        sec5_match = re.search(r"^##\s+5\.\s+Verification Results[\s\S]*$", content, re.MULTILINE)
+        if sec5_match:
+            primary = re.search(
+                r"^-\s*\*\*Re-run of Failing Scenario:\*\*[\s\S]*?^\s*-\s*Result:\s*(.+)$",
+                sec5_match.group(0),
+                re.MULTILINE,
+            )
+            if primary and re.search(r"\b(?:NOT RUN|FAIL|BLOCKED)\b", primary.group(1), re.IGNORECASE):
+                errors.append(f"Status claims 'Resolved & Verified' but Verification Results reports '{primary.group(1).strip()}'.")
     for leak in SECRET_LEAK_PATTERNS:
         if leak.search(content):
             errors.append(f"Potential unredacted secret detected ({leak.pattern}). Run redact helper before saving.")

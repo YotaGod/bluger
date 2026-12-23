@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Universal Multi-Language Playbooks & Workflow**:
-  - Expanded `skills/bluger/references/stack-playbooks.md` to 11 stacks covering JS/TS, Serverless/Edge (Workers/Bun/Deno/Lambda), Python, AI/LLM/RAG apps, BaaS/SQL, Mobile/Desktop (Flutter/RN/Swift/Kotlin/Tauri/Electron), Go/Rust/PHP, JVM/.NET, Ruby/Elixir, C/C++/Game Engines (Unity/Godot/Luau), and Cloud/Docker/CI.
+  - Expanded `skills/bluger/references/stack-playbooks.md` to 12 sections (with a Lazy Section Rule) covering JS/TS, Serverless/Edge (Workers/Bun/Deno/Lambda), Python, AI/LLM/RAG apps, BaaS/SQL, Mobile/Desktop (Flutter/RN/Swift/Kotlin/Tauri/Electron), Go/Rust/PHP, JVM/.NET, Ruby/Elixir, C/C++/Game Engines (Unity/Godot/Luau), Cloud/Docker/CI, and §12 Universal / Unlisted Language Fallback.
   - Updated `skills/bluger/references/root-cause-workflow.md` with cross-language error orientation (First-Error-First vs Bottom-Up vs Deepest `Caused by:`) and a cross-language test runner reproduction matrix.
 - **Dual-Runtime Helpers & Stdio MCP Server**:
   - Added `skills/bluger/scripts/bluger_cli.py` (pure-stdlib Python 3 parity CLI + MCP server for non-Node environments).
@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 - Tightened `file:line` validation regex in `validate-report.mjs` so timestamps (`10:30`) and URLs (`http://localhost:3000`) do not produce false positives.
-- Expanded secret redaction in `redact.mjs` and `bluger_cli.py` for OpenAI, Anthropic, Google/Gemini `AIza`, AWS `AKIA`, Slack, Stripe webhooks, PEM private keys, and URL query tokens.
+- Expanded secret redaction in `redact.mjs` and `bluger_cli.py` for OpenAI, Anthropic, Google/Gemini `AIza`, Supabase `sbp_`, AWS `AKIA`, Slack, Stripe webhooks, PEM private keys, and URL query tokens.
+- Aligned `blupaw` artifact lookup in `SKILL.md` and `README.md` to `blu-result/blupaw/artifacts/` (with `.blupaw/artifacts/` fallback).
 - Clarified `<skill-dir>/scripts/` resolution in `SKILL.md` so global installs never look for `scripts/` inside the target project root.
 
 ## [1.0.0] - 2026-12-23

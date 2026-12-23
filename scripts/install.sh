@@ -347,7 +347,18 @@ remove_bluger_block_in_place() {
     !skip { print }
   ' "$file" > "$tmp_file"
 
-  if [[ "$had_created_marker" == true ]] && [[ -z "$(tr -d '[:space:]' < "$tmp_file")" ]]; then
+  local check_file="$tmp_file"
+  if [[ "$file" == *bluger.mdc ]]; then
+    local no_fm
+    no_fm="$(mktemp)"
+    awk 'NR==1 && /^---$/ { fm=1; next } fm && /^---$/ { fm=0; next } !fm { print }' "$tmp_file" > "$no_fm"
+    if [[ "$had_created_marker" == true ]] && [[ -z "$(tr -d '[:space:]' < "$no_fm")" ]]; then
+      rm -f "$no_fm" "$tmp_file" "$file"
+      echo "  [ok] removed installer-created $file"
+      return 0
+    fi
+    rm -f "$no_fm"
+  elif [[ "$had_created_marker" == true ]] && [[ -z "$(tr -d '[:space:]' < "$check_file")" ]]; then
     rm -f "$tmp_file" "$file"
     echo "  [ok] removed installer-created $file"
     return 0
