@@ -27,36 +27,38 @@ Ad-hoc debugging often leads to trial-and-error edits, loosened assertions, infl
 
 ## Installation
 
+> **Public Remote URL Note:** Anonymous requests to `raw.githubusercontent.com/YotaGod/bluger/main/...` require the `YotaGod/bluger` GitHub repository to be **Public** (while private, clone locally or use the Zero-CLI prompt below).
+
 ### Linux / macOS (Bash)
 
 ```bash
 # Global install for all supported agents
-curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/scripts/install.sh | bash
 
 # Project-scoped install (auto-detects IDEs in repo + installs universal .agents skill)
-curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/install.sh | bash -s -- --scope project
+curl -fsSL https://raw.githubusercontent.com/YotaGod/bluger/main/scripts/install.sh | bash -s -- --scope project
 
 # Local clone: run from your target project root for all IDEs + rule files
-/tmp/bluger/install.sh --scope project --agent every
+/tmp/bluger/scripts/install.sh --scope project --agent every
 
 # Upgrade existing installation
-/tmp/bluger/install.sh --scope global --upgrade
+/tmp/bluger/scripts/install.sh --scope global --upgrade
 ```
 
 ### Windows (PowerShell)
 
 ```powershell
 # Global install for all supported agents (iex-safe)
-irm https://raw.githubusercontent.com/YotaGod/bluger/main/install.ps1 | iex
+irm https://raw.githubusercontent.com/YotaGod/bluger/main/scripts/install.ps1 | iex
 
 # Project-scoped install (auto-detects IDEs in repo + installs universal .agents skill)
-& ([scriptblock]::Create((irm https://raw.githubusercontent.com/YotaGod/bluger/main/install.ps1))) -Scope project
+& ([scriptblock]::Create((irm https://raw.githubusercontent.com/YotaGod/bluger/main/scripts/install.ps1))) -Scope project
 
 # Local clone: run from your target project root for all IDEs + rule files
-C:\path\to\bluger\install.ps1 -Scope project -Agent every
+C:\path\to\bluger\scripts\install.ps1 -Scope project -Agent every
 
 # Upgrade existing installation
-C:\path\to\bluger\install.ps1 -Scope global -Upgrade
+C:\path\to\bluger\scripts\install.ps1 -Scope global -Upgrade
 ```
 
 ### Zero-CLI / Browser Builders (`Lovable`, `Bolt.new`, `v0`, `Replit`, `Chat`)

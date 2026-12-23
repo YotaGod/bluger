@@ -9,20 +9,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - **Universal Multi-Language Playbooks & Workflow**:
-  - Expanded `skills/bluger/references/stack-playbooks.md` to 12 sections (with a Lazy Section Rule) covering JS/TS, Serverless/Edge (Workers/Bun/Deno/Lambda), Python, AI/LLM/RAG apps, BaaS/SQL, Mobile/Desktop (Flutter/RN/Swift/Kotlin/Tauri/Electron), Go/Rust/PHP, JVM/.NET, Ruby/Elixir, C/C++/Game Engines (Unity/Godot/Luau), Cloud/Docker/CI, and §12 Universal / Unlisted Language Fallback.
-  - Updated `skills/bluger/references/root-cause-workflow.md` with cross-language error orientation (First-Error-First vs Bottom-Up vs Deepest `Caused by:`) and a cross-language test runner reproduction matrix.
-- **Dual-Runtime Helpers & Stdio MCP Server**:
+  - Expanded `skills/bluger/references/stack-playbooks.md` to 12 sections covering JS/TS (Next.js Server Actions `NEXT_REDIRECT`, `cookies()` async, `tRPC`, Webhook raw-body HMAC), Serverless/Edge (Workers/Bun/Deno/Lambda), Python, AI/LLM/RAG apps, BaaS/SQL, Mobile/Desktop (Flutter/RN/Swift/Kotlin/Tauri/Electron), Go/Rust/PHP, JVM/.NET, Ruby/Elixir, C/C++/Game Engines (Unity/Godot/Luau), Cloud/Docker/CI, and §12 Universal / Unlisted Language Fallback.
+  - Updated `skills/bluger/references/root-cause-workflow.md` with cross-language error orientation (First-Error-First vs Bottom-Up vs Deepest `Caused by:`), Non-Git recent-file inspection commands (Bash/PowerShell/Python), and a cross-language test runner reproduction matrix.
+- **Dual-Runtime Helpers, Report Builder & Stdio MCP Server**:
   - Added `skills/bluger/scripts/bluger_cli.py` (pure-stdlib Python 3 parity CLI + MCP server for non-Node environments).
   - Added `skills/bluger/scripts/mcp_server.mjs` (Node.js stdio MCP server exposing `bluger_next_report_path`, `bluger_redact`, `bluger_validate_report`, `bluger_collect_context`).
+  - Added `skills/bluger/scripts/build-report.mjs` and `skills/bluger/scripts/README.md` for single-command multi-language report generation, redaction, and validation.
 - **Zero-CLI & Multi-IDE Support**:
-  - Added `skills/bluger/references/zero-cli-prompt.md` for Lovable, Bolt.new, v0, Replit Agent, ChatGPT, and Claude Web.
-  - Added root `install.ps1` and `install.sh` matching `scripts/install.*`, wrapped `install.ps1` in `Install-Bluger` for `irm ... | iex` safety, added smart project auto-detection + `cline`, `gemini`, `every`, and synced `.cursor/rules/bluger.mdc`, `.windsurfrules`, `.clinerules`, and `GEMINI.md`.
+  - Added `skills/bluger/references/zero-cli-prompt.md` and `docs/copy-paste-prompt.md` for Lovable, Bolt.new, v0, Replit Agent, ChatGPT, and Claude Web.
+  - Wrapped `scripts/install.ps1` in `Install-Bluger` for `irm ... | iex` safety, added smart project auto-detection + `cline`, `gemini`, `every` in `scripts/install.sh` and `scripts/install.ps1`, and synced `.cursor/rules/bluger.mdc`, `.windsurfrules`, `.clinerules`, `GEMINI.md`, `.github/copilot-instructions.md`, `CLAUDE.md`, and `AGENTS.md`.
 
 ### Fixed
-- Tightened `file:line` validation regex in `validate-report.mjs` so timestamps (`10:30`) and URLs (`http://localhost:3000`) do not produce false positives.
+- Tightened `file:line` validation and added `Status: Resolved & Verified` vs `Verification Results` consistency checks in `validate-report.mjs` and `bluger_cli.py` (preventing false positives from timestamps like `11:00` or URLs like `http://localhost:3000`).
 - Expanded secret redaction in `redact.mjs` and `bluger_cli.py` for OpenAI, Anthropic, Google/Gemini `AIza`, Supabase `sbp_`, AWS `AKIA`, Slack, Stripe webhooks, PEM private keys, and URL query tokens.
-- Aligned `blupaw` artifact lookup in `SKILL.md` and `README.md` to `blu-result/blupaw/artifacts/` (with `.blupaw/artifacts/` fallback).
-- Clarified `<skill-dir>/scripts/` resolution in `SKILL.md` so global installs never look for `scripts/` inside the target project root.
+- Fixed Bash `set -euo pipefail` compound-command abort in `scripts/install.sh` (`sync_all_project_instructions` / `collect_installed_agents_md_paths`) and aligned both installers' `FILES` lists with all 12 files in `skills/bluger/`.
+- Updated `.gitignore` (`__pycache__/`, `*.pyc`, `node_modules/`), expanded `tests/validate.mjs`, and added `shellcheck`, `PSScriptAnalyzer`, and multi-agent smoke tests to `.github/workflows/validate.yml`.
 
 ## [1.0.0] - 2026-12-23
 
