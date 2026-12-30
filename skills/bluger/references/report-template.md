@@ -43,8 +43,14 @@ Keep the 5 standard section headings below so automated validators can check rep
 
 ## 3. Root Cause
 
+| ID | Severity | Lokasi (`file:line`) | Ringkasan Akar Masalah |
+|---|---|---|---|
+| `BUG-01` | `<Critical \| High \| Medium \| Low>` | `path/to/file.ext:123` | `<Ringkasan singkat akar masalah>` |
+
 - **Symptom:** `<What failed visibly>`
 - **Root Cause:** `<Exact underlying defect explaining why the failure occurred, backed by the code evidence above>`
+
+> **Severity Guide:** `Critical` = celah auth/403, kebocoran data, atau crash/korupsi data; `High` = fitur utama rusak/gagal; `Medium` = bug validasi atau edge case non-blocking; `Low` = UI/copy minor.
 
 ---
 
